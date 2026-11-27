@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تاریخ شفاهی — خط زمانی و دانشنامه</title>
+<meta name="description" content="خط زمانی و دانشنامه‌ای ساخته‌شده از مصاحبه‌های تاریخ شفاهی ایران">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f0e6;--paper2:#ece5d6;--card:#fffdf8;--ink:#2a2420;--ink2:#6d6358;--line:#ddd3c1;--accent:#9c3d22;--accent-soft:#f3e2d8;--warn:#b07c13;
+  --ui:"Vazirmatn",Tahoma,sans-serif;--text:"Noto Naskh Arabic","Vazirmatn",serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px}
+a{color:var(--accent)}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.hin{max-width:1240px;margin:0 auto;padding:12px 20px 0;display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{padding-bottom:10px}
+.brand h1{margin:0;font-size:22px;font-weight:700}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--ink2)}
+nav{display:flex;gap:2px}
+nav a{padding:10px 16px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:15px}
+nav a.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+main{max-width:1240px;margin:0 auto;padding:0 20px}
+.view{display:none}.view.on{display:block}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 10px;font-size:12.5px;cursor:pointer;user-select:none;color:var(--ink);text-decoration:none}
+.chip.off{opacity:.4}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--ink)}
+.muted{color:var(--ink2)}
+.loading{color:var(--ink2);text-align:center;padding:60px 0}
+
+/* timeline */
+.tlbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}
+.tlbar .cats{display:flex;gap:5px;flex-wrap:wrap}
+.decades{display:flex;gap:2px;align-items:flex-end;height:40px;margin:4px 0 26px}
+.decades div{flex:1;background:var(--line);border-radius:3px 3px 0 0;position:relative;cursor:pointer;min-height:3px}
+.decades div:hover{background:var(--accent)}
+.decades span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ink2)}
+.year{display:grid;grid-template-columns:96px 1fr;gap:20px;position:relative}
+.year:before{content:"";position:absolute;right:102px;top:0;bottom:0;border-right:2px solid var(--line)}
+.ylab{text-align:left;padding-top:10px}
+.ylab b{display:block;font-size:20px}
+.ylab small{color:var(--ink2);font-size:12px}
+.evs{padding:6px 0 16px;display:flex;flex-direction:column;gap:8px}
+.ev{background:var(--card);border:1px solid var(--line);border-right:4px solid;border-radius:8px;padding:10px 14px;cursor:pointer}
+.ev:hover{box-shadow:0 2px 10px rgba(60,40,20,.08)}
+.ev h4{margin:0 0 3px;font-size:15px;font-weight:500}
+.ev p{margin:0;font-family:var(--text);font-size:14.5px;line-height:1.9;color:#3c342d}
+.meta{font-size:11.5px;color:var(--ink2);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap}
+.tag{border-radius:6px;padding:0 6px;background:var(--paper2)}
+.tag.dashed{border:1px dashed var(--warn);color:var(--warn);background:none}
+#more{text-align:center;padding:20px;color:var(--ink2)}
+
+/* wiki */
+.wiki{display:grid;grid-template-columns:280px 1fr;gap:0;min-height:calc(100vh - 70px)}
+.wlist{border-left:1px solid var(--line);position:sticky;top:62px;height:calc(100vh - 62px);display:flex;flex-direction:column}
+.wtools{padding:14px 12px 10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.wtypes{display:flex;flex-wrap:wrap;gap:4px}
+.wtypes .chip{font-size:11.5px;padding:2px 9px}
+#wItems{flex:1;overflow:auto}
+.wi{display:flex;align-items:center;gap:8px;padding:6px 14px;cursor:pointer;font-size:14px;text-decoration:none;color:var(--ink);border-right:3px solid transparent}
+.wi:hover{background:var(--paper2)}
+.wi.on{background:var(--accent-soft);border-right-color:var(--accent)}
+.wi .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi .c{font-size:11px;color:var(--ink2)}
+.wfoot{padding:8px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink2)}
+#wPage{padding:26px 34px 80px;min-width:0}
+.wtype{display:inline-block;font-size:11.5px;background:var(--paper2);border-radius:10px;padding:1px 10px}
+#wPage h1{margin:6px 0 2px;font-size:30px}
+.walias{color:var(--ink2);font-size:13px}
+.wgrid{display:grid;grid-template-columns:1fr 260px;gap:32px;margin-top:20px}
+.wart{font-family:var(--text);font-size:16.5px;line-height:2.05}
+.wart h2{font-family:var(--ui);font-size:17px;font-weight:600;margin:24px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.wart p{margin:0 0 12px}
+.wart ul{padding-right:20px;margin:0 0 12px}
+.cite{display:inline-block;font-family:var(--ui);font-size:10.5px;padding:0 5px;border-radius:8px;border:1px solid;vertical-align:3px;cursor:pointer;line-height:16px;background:var(--card);margin:0 1px}
+.noart{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:16px 18px;color:var(--ink2);font-size:14px;line-height:1.9}
+.wmeta{font-size:11.5px;color:var(--ink2);margin:6px 0 10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.8}
+.box h4{margin:0 0 8px;font-size:12px;color:var(--ink2);font-weight:500}
+.bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12.5px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar i{display:block;height:6px;border-radius:3px}
+.bar:hover{color:var(--accent)}
+.sec{margin-top:30px}
+.sec>h3{font-size:15px;font-weight:600;margin:0 0 10px}
+.wev{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:6px 4px;border-bottom:1px solid var(--paper2);cursor:pointer;font-size:13.5px}
+.wev:hover{background:var(--card)}
+.wp{border-right:3px solid;background:var(--card);border-radius:4px;padding:6px 12px;margin:6px 0;font-family:var(--text);font-size:14px;line-height:1.9}
+.wp b{font-family:var(--ui);font-weight:500;font-size:12.5px}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(40,25,10,.35);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}
+.mbox{background:var(--card);border-radius:12px;max-width:620px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(40,25,10,.25)}
+.mbox header{position:static;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px 10px;background:none}
+.mbox header h3{margin:0;font-size:18px;font-weight:600}
+.mbody{padding:0 20px 18px;font-family:var(--text);font-size:15.5px;line-height:2}
+.mbody .q{background:var(--accent-soft);border-radius:6px;padding:8px 12px;margin:10px 0}
+.mfoot{padding:12px 20px;border-top:1px solid var(--line);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.x{border:none;background:none;font-size:22px;color:var(--ink2);line-height:1}
+
+/* about */
+.about{max-width:760px;margin:30px auto 80px;font-family:var(--text);font-size:16px;line-height:2.1}
+.about h2{font-family:var(--ui);font-size:20px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--ui);margin:18px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;text-align:center;min-width:110px}
+.stats b{display:block;font-size:22px}
+.stats span{font-size:12px;color:var(--ink2)}
+.nlist{columns:2;font-family:var(--ui);font-size:14px}
+.nlist a{display:block;text-decoration:none;color:var(--ink);padding:2px 0}
+
+@media (max-width:820px){
+  header{position:static}
+  .hin{padding:8px 12px 0;gap:4px}
+  .brand{padding-bottom:2px}.brand h1{font-size:19px}.brand p{display:none}
+  nav a{padding:8px 12px;font-size:14px}
+  main{padding:0 12px}
+  .tlbar input,.tlbar select{width:100%}
+  .wiki{grid-template-columns:1fr}
+  .wlist{position:static;height:auto;max-height:50vh;border-left:none;border-bottom:1px solid var(--line)}
+  .wiki.page .wlist{display:none}
+  #wPage{padding:18px 4px 60px}
+  .wgrid{grid-template-columns:1fr}
+  .year{grid-template-columns:62px 1fr;gap:12px}
+  .year:before{right:68px}
+  .nlist{columns:1}
+  .back{display:inline-block!important}
+}
+.back{display:none;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div class="brand"><h1>تاریخ شفاهی</h1><p id="tagline">خط زمانی و دانشنامه از روی مصاحبه‌های تاریخ شفاهی ایران</p></div>
+  <nav><a href="#/timeline" data-v="timeline">خط زمانی</a><a href="#/wiki" data-v="wiki">دانشنامه</a><a href="#/about" data-v="about">درباره</a></nav>
+</div></header>
+<main>
+  <section class="view" id="timeline">
+    <div class="tlbar">
+      <select id="tlN" onchange="setTL()"><option value="">همه‌ی راویان</option></select>
+      <div class="cats" id="tlC"></div>
+      <input id="tlQ" placeholder="جستجو در رویدادها…" oninput="debounce(renderTL,250)()">
+    </div>
+    <div class="decades" id="decades"></div>
+    <div id="tl"><div class="loading">در حال بارگذاری…</div></div>
+    <div id="more"></div>
+  </section>
+  <section class="view" id="wiki">
+    <div class="wiki" id="wikiWrap">
+      <div class="wlist">
+        <div class="wtools"><input id="wq" placeholder="جستجوی مدخل…" oninput="renderWList()"><div class="wtypes" id="wTypes"></div></div>
+        <div id="wItems"><div class="loading">…</div></div>
+        <div class="wfoot" id="wCount"></div>
+      </div>
+      <div id="wPage"></div>
+    </div>
+  </section>
+  <section class="view" id="about"><div class="about" id="aboutBody"></div></section>
+</main>
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox"><header><h3 id="mT"></h3><button class="x" onclick="closeModal()">×</button></header><div class="mbody" id="mB"></div><div class="mfoot" id="mF"></div></div></div>
+
+<script>
+const COLORS=['#a8462a','#2d6a88','#5f7f22','#7e4a96','#b17d14','#2f7867','#a23b6b','#4a5aa8','#8a5a2b','#3f7f9f','#6b6b1f','#9b3f5c'];
+const CATS={personal:'زندگی شخصی',career:'کار و منصب',political:'سیاسی',military:'نظامی',economic:'اقتصادی',other:'دیگر'};
+const PREC={approx:'تاریخ تقریبی',inferred:'تاریخ استنباطی'};
+const WTYPES={all:'همه',narrator:'راویان',person:'اشخاص',org:'نهادها',place:'مکان‌ها',topic:'رویدادها و موضوع‌ها'};
+const TLABEL={narrator:'راوی',person:'شخص',org:'نهاد',place:'مکان',topic:'رویداد / موضوع'};
+const WCOL={narrator:'#a8462a',person:'#2d6a88',org:'#7e4a96',place:'#5f7f22',topic:'#b17d14'};
+let META, EV, WIDX, WBYNAME={}, TLC=new Set(Object.keys(CATS)), WTYPE='all', shown=0, FILTERED=[];
+const $=s=>document.querySelector(s);
+const fa=n=>String(n??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=i=>COLORS[i%COLORS.length];
+const N=i=>META.narrators[i];
+const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ً-ْٰ]/g,'').replace(/‌/g,' ').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+function debounce(f,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}}
+async function J(p){const r=await fetch(p);if(!r.ok)throw new Error(p);return r.json()}
+
+/* ---------- routing ---------- */
+async function route(){
+  const h=location.hash.replace(/^#\/?/,'').split('/'); const v=h[0]||'timeline';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+  if(v==='timeline'){ if(h[1]==='n'){$('#tlN').value=h[2]||''} renderTL() }
+  if(v==='wiki'){ renderWList(); if(h[1])openEntry(h[1]); else {$('#wikiWrap').classList.remove('page'); $('#wPage').innerHTML=wHome()} }
+  if(v==='about')renderAbout();
+}
+window.addEventListener('hashchange',route);
+
+async function init(){
+  [META,EV,WIDX]=await Promise.all([J('data/meta.json'),J('data/events.json'),J('data/wiki-index.json')]);
+  WIDX.forEach(w=>{const k=norm(w[1]); if(!WBYNAME[k]||WBYNAME[k][3]<w[3])WBYNAME[k]=w});
+  $('#tagline').textContent=`خط زمانی و دانشنامه از روی ${fa(META.counts.interviews)} مصاحبه‌ی تاریخ شفاهی ایران`;
+  META.narrators.map((n,i)=>[n,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name,'fa')).forEach(([n,i])=>$('#tlN').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(n.name)}</option>`));
+  $('#tlC').innerHTML=Object.entries(CATS).map(([k,v])=>`<span class="chip" data-c="${k}" onclick="tgCat('${k}')">${v}</span>`).join('');
+  $('#wTypes').innerHTML=Object.entries(WTYPES).map(([k,v])=>`<span class="chip ${k==='all'?'on':''}" data-t="${k}" onclick="setWType('${k}')">${v}</span>`).join('');
+  route();
+}
+
+/* ---------- timeline ---------- */
+function setTL(){const v=$('#tlN').value; history.replaceState(null,'',v?`#/timeline/n/${v}`:'#/timeline'); renderTL()}
+function tgCat(k){TLC.has(k)?TLC.delete(k):TLC.add(k); document.querySelector(`[data-c=${k}]`).classList.toggle('off',!TLC.has(k)); renderTL()}
+function renderTL(){
+  if(!EV)return;
+  const n=$('#tlN').value, q=norm($('#tlQ').value.trim());
+  FILTERED=EV.map((e,i)=>[e,i]).filter(([e])=>(n===''||e.n==n)&&TLC.has(e.c)&&(!q||norm(e.t+' '+e.s+' '+e.pe.join(' ')+' '+e.pl.join(' ')+' '+e.d).includes(q)));
+  const dec={}; FILTERED.forEach(([e])=>{if(e.y){const d=Math.floor(e.y/10)*10;dec[d]=(dec[d]||0)+1}});
+  const ds=Object.keys(dec).map(Number);
+  if(ds.length){const lo=Math.min(...ds),hi=Math.max(...ds),mx=Math.max(...Object.values(dec));let h='';
+    const every=Math.ceil(((hi-lo)/10+1)/(innerWidth<820?6:18));
+    for(let d=lo,k=0;d<=hi;d+=10,k++)h+=`<div style="height:${Math.max(6,(dec[d]||0)/mx*100)}%" title="دهه‌ی ${fa(d)}: ${fa(dec[d]||0)} رویداد" onclick="jumpDec(${d})">${k%every===0?`<span>${fa(d)}</span>`:''}</div>`;
+    $('#decades').innerHTML=h} else $('#decades').innerHTML='';
+  shown=0; $('#tl').innerHTML=FILTERED.length?'':'<div class="loading">رویدادی با این فیلترها نیست.</div>'; moreTL();
+}
+function moreTL(upto){
+  const step=upto||250; const part=FILTERED.slice(shown,shown+step); shown+=part.length;
+  let lastY=$('#tl').lastElementChild?.dataset.y, html='', cur=null;
+  const flush=()=>{if(cur){html+=yearHTML(cur.y,cur.items,cur.y===lastY)}};
+  part.forEach(([e,i])=>{const y=String(e.y??'?'); if(!cur||cur.y!==y){flush();cur={y,items:[]}} cur.items.push([e,i])}); flush();
+  // continue last year's block if the slice split it
+  const tl=$('#tl'); const tmp=document.createElement('div'); tmp.innerHTML=html;
+  [...tmp.children].forEach(b=>{ if(b.dataset.y===lastY&&b.dataset.cont){tl.lastElementChild.querySelector('.evs').append(...b.querySelector('.evs').children)} else tl.append(b)});
+  $('#more').innerHTML=shown<FILTERED.length?`<button class="chip" onclick="moreTL()">نمایش رویدادهای بیشتر (${fa(FILTERED.length-shown)} باقی‌مانده)</button>`:FILTERED.length?`${fa(FILTERED.length)} رویداد`:'';
+}
+function yearHTML(y,items,cont){
+  const ns=new Set(items.map(([e])=>e.n));
+  return `<div class="year" data-y="${y}" ${cont?'data-cont="1"':''}><div class="ylab">${cont?'':`<b>${y==='?'?'بی‌تاریخ':fa(y)}</b>${y!=='?'?`<small>${fa(y-621)}–${fa(y-620)} ش</small>`:''}`}</div>
+   <div class="evs">${items.map(([e,i])=>`<div class="ev" style="border-right-color:${col(e.n)}" onclick="openEvent(${i})"><h4>${esc(e.t)}</h4><p>${esc(e.s)}</p>
+     <div class="meta"><span style="color:${col(e.n)}">● ${esc(N(e.n).name)}</span><span>${esc(fa(e.d))}${e.ye?' تا '+fa(e.ye):''}</span><span class="tag">${CATS[e.c]||''}</span>${PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div></div>`).join('')}</div></div>`;
+}
+function jumpDec(d){
+  const idx=FILTERED.findIndex(([e])=>e.y>=d); if(idx<0)return;
+  if(idx>=shown)moreTL(idx-shown+60);
+  const el=[...document.querySelectorAll('#tl .year')].find(x=>+x.dataset.y>=d); if(el)el.scrollIntoView({behavior:'smooth'});
+}
+function wLink(name){const w=WBYNAME[norm(name)]; return w?`<a class="chip" href="#/wiki/${w[0]}" onclick="closeModal()"><span class="dot" style="background:${WCOL[w[2]]}"></span>${esc(fa(name))}</a>`:`<span class="chip" style="cursor:default">${esc(fa(name))}</span>`}
+function openEvent(i){
+  const e=EV[i], n=N(e.n), nw=WBYNAME[norm(n.name)];
+  $('#mT').textContent=e.t;
+  $('#mB').innerHTML=`<div class="meta" style="font-family:var(--ui);margin:0 0 8px"><span>${esc(fa(e.d))}${e.y?` · ${fa(e.y)}`:''}</span><span class="tag">${CATS[e.c]||''}</span>${PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div>
+    ${esc(e.s)}${e.q?`<div class="q">«${esc(e.q)}»</div>`:''}
+    ${[...e.pe,...e.pl].length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-family:var(--ui)">${[...new Set([...e.pe,...e.pl])].map(wLink).join('')}</div>`:''}`;
+  $('#mF').innerHTML=`<span style="color:${col(e.n)}">● به روایت ${nw?`<a href="#/wiki/${nw[0]}" onclick="closeModal()">${esc(n.name)}</a>`:esc(n.name)}</span> · نوار ${fa(e.tp)}
+    ${n.source?`· <a href="${esc(n.source)}" target="_blank" rel="noopener">متن کامل مصاحبه ↗</a>`:''}`;
+  $('#modal').classList.add('on');
+}
+function closeModal(){$('#modal').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---------- wiki ---------- */
+function setWType(t){WTYPE=t; document.querySelectorAll('#wTypes .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===t)); renderWList()}
+let WCUR=null;
+function renderWList(){
+  if(!WIDX)return; const q=norm($('#wq').value.trim());
+  const L=WIDX.filter(w=>(WTYPE==='all'||w[2]===WTYPE)&&(!q||norm(w[1]).includes(q)));
+  $('#wCount').textContent=`${fa(L.length)} مدخل`;
+  $('#wItems').innerHTML=L.slice(0,500).map(w=>`<a class="wi ${WCUR===w[0]?'on':''}" href="#/wiki/${w[0]}"><span class="dot" style="background:${w[5]?WCOL[w[2]]:'transparent'};border:1px solid ${WCOL[w[2]]}"></span><span class="n">${esc(fa(w[1]))}</span><span class="c">${fa(w[3])}</span></a>`).join('')
+    +(L.length>500?`<div class="wfoot">${fa(L.length-500)} مدخل دیگر؛ جستجو کنید</div>`:'');
+}
+function wHome(){
+  const top=t=>WIDX.filter(w=>w[2]===t).slice(0,14).map(w=>`<a class="chip" href="#/wiki/${w[0]}">${esc(fa(w[1]))}</a>`).join(' ');
+  const arts=WIDX.filter(w=>w[5]);
+  return `<h1 style="font-size:26px">دانشنامه</h1><p class="muted" style="line-height:2">${fa(WIDX.length)} مدخل درباره‌ی اشخاص، نهادها، مکان‌ها و رویدادهایی که راویان از آن‌ها یاد کرده‌اند. هر مدخل نشان می‌دهد چه کسی درباره‌اش حرف زده، در خط زمانی کجا آمده و به کدام بخش‌های مصاحبه‌ها ارجاع دارد. مدخل‌هایی که دایره‌ی پُر دارند مقاله هم دارند.</p>
+    ${arts.length?`<div class="sec"><h3>مقاله‌ها</h3><div class="rel">${arts.map(w=>`<a class="chip" href="#/wiki/${w[0]}"><span class="dot" style="background:${WCOL[w[2]]}"></span>${esc(fa(w[1]))}</a>`).join('')}</div></div>`:''}
+    <div class="sec"><h3>رویدادها و موضوع‌ها</h3><div class="rel">${top('topic')}</div></div>
+    <div class="sec"><h3>اشخاصی که بیشتر از همه از آن‌ها یاد شده</h3><div class="rel">${top('person')}</div></div>
+    <div class="sec"><h3>نهادها</h3><div class="rel">${top('org')}</div></div>`;
+}
+function mdArticle(t,cites){
+  let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  h=h.replace(/\[(\d+)\]/g,(_,k)=>{const c=cites[k]; if(!c)return ''; const n=N(c.n);
+    return `<span class="cite" style="border-color:${col(c.n)};color:${col(c.n)}" onclick="openCite(${k})" title="${esc(n.name)}، نوار ${fa(c.tp)}">${esc(n.name.split(' ').slice(-1)[0])} ${fa(c.tp)}</span>`});
+  return h.split(/\n{2,}/).map(b=>{const L=b.split('\n');
+    if(/^#{1,3}\s/.test(b))return '<h2>'+b.replace(/^#+\s*/,'')+'</h2>';
+    if(L.every(l=>/^\s*([-*•]|\d+[.)])\s+/.test(l)||!l.trim()))return '<ul>'+L.filter(l=>l.trim()).map(l=>'<li>'+l.replace(/^\s*([-*•]|\d+[.)])\s+/,'')+'</li>').join('')+'</ul>';
+    return '<p>'+L.join('<br>')+'</p>'}).join('');
+}
+let WD=null;
+async function openEntry(id){
+  WCUR=id; renderWList(); $('#wikiWrap').classList.add('page');
+  $('#wPage').innerHTML='<div class="loading">…</div>';
+  try{WD=await J(`data/wiki/${id}.json`)}catch(e){$('#wPage').innerHTML='<div class="loading">این مدخل پیدا نشد.</div>';return}
+  const d=WD, ni=d.narrator!=null?N(d.narrator):null;
+  const nn=Object.entries(d.narrators).sort((a,b)=>b[1]-a[1]), mx=Math.max(1,...nn.map(x=>x[1]));
+  const evs=d.events.map(i=>[EV[i],i]);
+  $('#wPage').innerHTML=`<a class="chip back" href="#/wiki">→ فهرست</a>
+   <span class="wtype" style="color:${WCOL[d.type]}">${TLABEL[d.type]||''}</span>
+   <h1>${esc(fa(d.name))}</h1>${d.aliases.length?`<div class="walias">نام‌های دیگر: ${d.aliases.slice(0,12).map(a=>esc(fa(a))).join('، ')}</div>`:''}
+   <div class="wgrid"><div>
+     ${d.article?`<div class="wart">${mdArticle(d.article.text,d.article.cites)}</div>
+        <div class="wmeta">این مقاله را هوش مصنوعی (Claude) فقط از روی متن مصاحبه‌ها نوشته است؛ برای هر ادعا به بخش مربوط ارجاع داده شده. ${esc(fa(d.article.created||''))}</div>`
+      :`<div class="noart">برای این مدخل هنوز مقاله‌ای نوشته نشده. ${d.type==='narrator'?'':`در ${fa(d.count)} بخش از مصاحبه‌ها و از زبان ${fa(nn.length)} راوی از آن یاد شده است.`}</div>`}
+     ${evs.length?`<div class="sec"><h3>در خط زمانی (${fa(evs.length)})</h3>${evs.slice(0,120).map(([e,i])=>`<div class="wev" onclick="openEvent(${i})"><b>${e.y?fa(e.y):'—'}</b><div>${esc(e.t)} <small class="muted">— <span style="color:${col(e.n)}">${esc(N(e.n).name)}</span></small></div></div>`).join('')}${evs.length>120?`<p class="muted">و ${fa(evs.length-120)} رویداد دیگر</p>`:''}</div>`:''}
+     ${d.passages.length?`<div class="sec"><h3>نمونه‌ای از بخش‌هایی که به آن اشاره دارند</h3>${d.passages.map(p=>`<div class="wp" style="border-color:${col(p.n)}"><b style="color:${col(p.n)}">${esc(N(p.n).name)} · نوار ${fa(p.tp)}</b><br>${esc(p.x)}</div>`).join('')}
+        <p class="muted" style="font-size:12.5px">متن کامل هر مصاحبه در <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> در دسترس است.</p></div>`:''}
+   </div><div>
+     ${ni?`<div class="box"><h4>مصاحبه</h4>${esc(ni.full)}<br>${esc(ni.date)} · ${esc(ni.place)}<br>مصاحبه‌کننده: ${esc(ni.interviewer)}<br>${fa(ni.tapes)} نوار
+       ${ni.bio.length?`<div class="muted" style="margin-top:8px;font-size:12px">${ni.bio.map(esc).join('<br>')}</div>`:''}
+       <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><a class="chip" href="#/timeline/n/${d.narrator}">خط زمانی این راوی</a>${ni.source?`<a class="chip" href="${esc(ni.source)}" target="_blank" rel="noopener">متن کامل ↗</a>`:''}</div></div>`:''}
+     ${nn.length?`<div class="box"><h4>${d.type==='narrator'?'راویانی که از او یاد می‌کنند':'چه کسی درباره‌اش حرف می‌زند'} · ${fa(d.count)} بخش</h4>
+       ${nn.map(([i,c])=>{const w=WBYNAME[norm(N(i).name)];return `<a class="bar" href="${w?'#/wiki/'+w[0]:'#/timeline/n/'+i}"><span>${esc(N(i).name)}</span><i style="width:${Math.max(4,c/mx*90)}px;background:${col(+i)}"></i><small>${fa(c)}</small></a>`}).join('')}</div>`:''}
+     ${d.related.length?`<div class="box"><h4>مدخل‌های مرتبط</h4><div class="rel">${d.related.map(r=>`<a class="chip" href="#/wiki/${r[0]}"><span class="dot" style="background:${WCOL[r[2]]}"></span>${esc(fa(r[1]))}</a>`).join('')}</div></div>`:''}
+   </div></div>`;
+  window.scrollTo(0,0);
+}
+function openCite(k){
+  const c=WD.article.cites[k], n=N(c.n);
+  $('#mT').textContent=`${n.name} · نوار ${fa(c.tp)}`;
+  $('#mB').innerHTML=esc(c.x);
+  $('#mF').innerHTML=`پاره‌ای کوتاه از متن مصاحبه · ${n.source?`<a href="${esc(n.source)}" target="_blank" rel="noopener">خواندن متن کامل در iranhistory.net ↗</a>`:''}`;
+  $('#modal').classList.add('on');
+}
+
+/* ---------- about ---------- */
+function renderAbout(){
+  const c=META.counts;
+  $('#aboutBody').innerHTML=`<h2>درباره‌ی این صفحه</h2>
+   <p>این خط زمانی و دانشنامه از روی متن مصاحبه‌های تاریخ شفاهی ساخته شده است: گفت‌وگوهای بلند با سیاستمداران، دیپلمات‌ها، نظامیان، روزنامه‌نگاران و فعالان ایرانی درباره‌ی تجربه‌ی کاری و خاطرات شخصی‌شان. متن مصاحبه‌ها از <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> (طرح تاریخ شفاهی ایران، دانشگاه هاروارد) آمده و همه‌ی حقوق آن‌ها از آنِ صاحبانشان است؛ این‌جا فقط پاره‌های کوتاه نقل می‌شود و برای متن کامل به منبع پیوند داده شده است.</p>
+   <div class="stats"><div><b>${fa(c.interviews)}</b><span>راوی</span></div><div><b>${fa(c.tapes)}</b><span>نوار</span></div><div><b>${fa(c.events)}</b><span>رویداد</span></div><div><b>${fa(c.entries)}</b><span>مدخل</span></div></div>
+   <p><b>چطور ساخته شده؟</b> رویدادهای خط زمانی، عنوان‌ها و خلاصه‌ها و مقاله‌های دانشنامه را هوش مصنوعی (Claude) از روی متن مصاحبه‌ها استخراج کرده و نوشته است. این‌ها روایت‌های شخصی‌اند، نه واقعیت‌های راستی‌آزمایی‌شده؛ تاریخ‌هایی که «تقریبی» یا «استنباطی» علامت خورده‌اند را با متن اصلی بسنجید. ممکن است در استخراج خطا راه یافته باشد.</p>
+   <p class="muted" style="font-family:var(--ui);font-size:13px">آخرین به‌روزرسانی: ${fa(META.generated)}</p>
+   <h2>راویان</h2><div class="nlist">${META.narrators.map((n,i)=>[n,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name,'fa')).map(([n,i])=>{const w=WBYNAME[norm(n.name)];return `<a href="${w?'#/wiki/'+w[0]:'#/timeline/n/'+i}"><span class="dot" style="background:${col(i)}"></span> ${esc(n.name)} <small class="muted">${esc(n.date)}</small></a>`}).join('')}</div>`;
+}
+init().catch(e=>{document.querySelector('main').innerHTML=`<div class="loading">داده‌ها بارگذاری نشد: ${esc(e.message)}</div>`});
+</script>
+</body>
+</html>
