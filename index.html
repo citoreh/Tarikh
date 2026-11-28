@@ -33,12 +33,23 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 .loading{color:var(--ink2);text-align:center;padding:60px 0}
 
 /* timeline */
-.tlbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}
+.tlsticky{position:sticky;top:var(--hh,62px);z-index:4;background:var(--paper);border-bottom:1px solid var(--line);margin:0 -20px;padding:0 20px}
+.tlbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0 4px}
 .tlbar .cats{display:flex;gap:5px;flex-wrap:wrap}
-.decades{display:flex;gap:2px;align-items:flex-end;height:40px;margin:4px 0 26px}
-.decades div{flex:1;background:var(--line);border-radius:3px 3px 0 0;position:relative;cursor:pointer;min-height:3px}
-.decades div:hover{background:var(--accent)}
-.decades span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ink2)}
+.decades{display:flex;gap:3px;align-items:stretch;margin:8px 0 10px}
+.dec{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;cursor:pointer;min-width:0;border-radius:6px;padding:4px 3px 3px;height:62px}
+.dec:hover{background:var(--paper2)}
+.dec i{display:block;background:var(--line);border-radius:3px 3px 0 0;min-height:3px}
+.dec span{font-size:11px;color:var(--ink2);text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dec.on{background:var(--accent-soft)}
+.dec.on i{background:var(--accent)}
+.dec.on span{color:var(--accent);font-weight:600}
+.dec.empty{opacity:.35}
+.dechead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 14px}
+.dechead h2{margin:0;font-size:22px}
+.dechead small{color:var(--ink2);font-size:13px;font-weight:400;margin-right:8px}
+.decnav{display:flex;gap:6px}
+.decfoot{display:flex;justify-content:space-between;gap:10px;padding:24px 0 50px}
 .year{display:grid;grid-template-columns:96px 1fr;gap:20px;position:relative}
 .year:before{content:"";position:absolute;right:102px;top:0;bottom:0;border-right:2px solid var(--line)}
 .ylab{text-align:left;padding-top:10px}
@@ -120,7 +131,11 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
   .brand{padding-bottom:2px}.brand h1{font-size:19px}.brand p{display:none}
   nav a{padding:8px 12px;font-size:14px}
   main{padding:0 12px}
-  .tlbar input,.tlbar select{width:100%}
+  .tlsticky{position:sticky;top:0;margin:0 -12px;padding:0 12px}
+  .tlbar{flex-wrap:nowrap;overflow-x:auto;padding-top:8px}
+  .tlbar input,.tlbar select{min-width:150px;flex:none}
+  .tlbar .cats{flex-wrap:nowrap}
+  .dec{height:52px;padding:3px 1px}.dec span{font-size:9.5px}
   .wiki{grid-template-columns:1fr}
   .wlist{position:static;height:auto;max-height:50vh;border-left:none;border-bottom:1px solid var(--line)}
   .wiki.page .wlist{display:none}
@@ -141,14 +156,15 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 </div></header>
 <main>
   <section class="view" id="timeline">
-    <div class="tlbar">
-      <select id="tlN" onchange="setTL()"><option value="">همه‌ی راویان</option></select>
-      <div class="cats" id="tlC"></div>
-      <input id="tlQ" placeholder="جستجو در رویدادها…" oninput="debounce(renderTL,250)()">
+    <div class="tlsticky">
+      <div class="tlbar">
+        <select id="tlN" onchange="setTL()"><option value="">همه‌ی راویان</option></select>
+        <input id="tlQ" placeholder="جستجو در رویدادها…" oninput="debounce(renderTL,250)()">
+        <div class="cats" id="tlC"></div>
+      </div>
+      <div class="decades" id="decades"></div>
     </div>
-    <div class="decades" id="decades"></div>
     <div id="tl"><div class="loading">در حال بارگذاری…</div></div>
-    <div id="more"></div>
   </section>
   <section class="view" id="wiki">
     <div class="wiki" id="wikiWrap">
@@ -186,13 +202,15 @@ async function route(){
   const h=location.hash.replace(/^#\/?/,'').split('/'); const v=h[0]||'timeline';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
-  if(v==='timeline'){ if(h[1]==='n'){$('#tlN').value=h[2]||''} renderTL() }
+  if(v==='timeline'){ const n=h.indexOf('n'), d=h.indexOf('d'); $('#tlN').value=n>0?(h[n+1]||''):''; if(d>0)CURB=h[d+1]; renderTL() }
   if(v==='wiki'){ renderWList(); if(h[1])openEntry(h[1]); else {$('#wikiWrap').classList.remove('page'); $('#wPage').innerHTML=wHome()} }
   if(v==='about')renderAbout();
 }
 window.addEventListener('hashchange',route);
 
-async function init(){
+function setHH(){document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')}
+window.addEventListener('resize',setHH);
+async function init(){setHH();
   [META,EV,WIDX]=await Promise.all([J('data/meta.json'),J('data/events.json'),J('data/wiki-index.json')]);
   WIDX.forEach(w=>{const k=norm(w[1]); if(!WBYNAME[k]||WBYNAME[k][3]<w[3])WBYNAME[k]=w});
   $('#tagline').textContent=`خط زمانی و دانشنامه از روی ${fa(META.counts.interviews)} مصاحبه‌ی تاریخ شفاهی ایران`;
@@ -202,41 +220,48 @@ async function init(){
   route();
 }
 
-/* ---------- timeline ---------- */
-function setTL(){const v=$('#tlN').value; history.replaceState(null,'',v?`#/timeline/n/${v}`:'#/timeline'); renderTL()}
+/* ---------- timeline: one decade (bucket) at a time ---------- */
+let BUCKETS=[], CURB=null;
+function buildBuckets(){
+  // decades with events; sparse early decades are grouped as «پیش از …»; undated events last
+  const dec={}; EV.forEach(e=>{if(e.y){const d=Math.floor(e.y/10)*10;dec[d]=(dec[d]||0)+1}});
+  const ds=Object.keys(dec).map(Number).sort((a,b)=>a-b); if(!ds.length)return;
+  const firstBig=ds.find(d=>dec[d]>=30)??ds[0];
+  BUCKETS=[];
+  if(ds[0]<firstBig)BUCKETS.push({key:'early',lo:-Infinity,hi:firstBig,label:`پیش از ${fa(firstBig)}`,short:`تا ${fa(firstBig)}`});
+  for(let d=firstBig;d<=ds[ds.length-1];d+=10)BUCKETS.push({key:String(d),lo:d,hi:d+10,label:`دهه‌ی ${fa(d)}`,short:fa(d)});
+  if(EV.some(e=>!e.y))BUCKETS.push({key:'none',none:true,label:'بی‌تاریخ',short:'بی‌تاریخ'});
+}
+const inB=(e,b)=>b.none?!e.y:(e.y&&e.y>=b.lo&&e.y<b.hi);
+function tlHash(){const n=$('#tlN').value;return '#/timeline'+(n?`/n/${n}`:'')+(CURB?`/d/${CURB}`:'')}
+function setTL(){history.replaceState(null,'',tlHash()); renderTL()}
+function setBucket(k){CURB=k; history.replaceState(null,'',tlHash()); renderTL(); window.scrollTo({top:0})}
 function tgCat(k){TLC.has(k)?TLC.delete(k):TLC.add(k); document.querySelector(`[data-c=${k}]`).classList.toggle('off',!TLC.has(k)); renderTL()}
 function renderTL(){
   if(!EV)return;
+  if(!BUCKETS.length)buildBuckets();
   const n=$('#tlN').value, q=norm($('#tlQ').value.trim());
-  FILTERED=EV.map((e,i)=>[e,i]).filter(([e])=>(n===''||e.n==n)&&TLC.has(e.c)&&(!q||norm(e.t+' '+e.s+' '+e.pe.join(' ')+' '+e.pl.join(' ')+' '+e.d).includes(q)));
-  const dec={}; FILTERED.forEach(([e])=>{if(e.y){const d=Math.floor(e.y/10)*10;dec[d]=(dec[d]||0)+1}});
-  const ds=Object.keys(dec).map(Number);
-  if(ds.length){const lo=Math.min(...ds),hi=Math.max(...ds),mx=Math.max(...Object.values(dec));let h='';
-    const every=Math.ceil(((hi-lo)/10+1)/(innerWidth<820?6:18));
-    for(let d=lo,k=0;d<=hi;d+=10,k++)h+=`<div style="height:${Math.max(6,(dec[d]||0)/mx*100)}%" title="دهه‌ی ${fa(d)}: ${fa(dec[d]||0)} رویداد" onclick="jumpDec(${d})">${k%every===0?`<span>${fa(d)}</span>`:''}</div>`;
-    $('#decades').innerHTML=h} else $('#decades').innerHTML='';
-  shown=0; $('#tl').innerHTML=FILTERED.length?'':'<div class="loading">رویدادی با این فیلترها نیست.</div>'; moreTL();
+  const F=EV.map((e,i)=>[e,i]).filter(([e])=>(n===''||e.n==n)&&TLC.has(e.c)&&(!q||norm(e.t+' '+e.s+' '+e.pe.join(' ')+' '+e.pl.join(' ')+' '+e.d).includes(q)));
+  const cnt=BUCKETS.map(b=>F.filter(([e])=>inB(e,b)).length), mx=Math.max(1,...cnt);
+  // keep the chosen decade if it has results, otherwise go to the first one that does
+  let bi=BUCKETS.findIndex(b=>b.key===CURB);
+  if(bi<0||!cnt[bi]){bi=cnt.findIndex(c=>c>0); if(bi<0)bi=0; CURB=BUCKETS[bi]?.key; history.replaceState(null,'',tlHash())}
+  $('#decades').innerHTML=BUCKETS.map((b,i)=>`<div class="dec ${i===bi?'on':''} ${cnt[i]?'':'empty'}" title="${b.label}: ${fa(cnt[i])} رویداد" onclick="setBucket('${b.key}')"><i style="height:${cnt[i]?Math.max(8,cnt[i]/mx*100):0}%"></i><span>${b.short}</span></div>`).join('');
+  const b=BUCKETS[bi]; if(!b){$('#tl').innerHTML='';return}
+  const items=F.filter(([e])=>inB(e,b)).sort((x,y)=>(x[0].y||0)-(y[0].y||0)||(x[0].m||0)-(y[0].m||0));
+  const prev=bi>0?bi-1:null, next=bi<BUCKETS.length-1?bi+1:null;
+  const nav=(i,txt)=>i==null?'<span></span>':`<button class="chip" onclick="setBucket('${BUCKETS[i].key}')">${txt}</button>`;
+  if(!F.length){$('#tl').innerHTML='<div class="loading">رویدادی با این فیلترها نیست.</div>';return}
+  const groups=[]; items.forEach(it=>{const y=String(it[0].y??'?'); if(!groups.length||groups[groups.length-1].y!==y)groups.push({y,items:[]}); groups[groups.length-1].items.push(it)});
+  $('#tl').innerHTML=`<div class="dechead"><h2>${b.label}<small>${fa(items.length)} رویداد</small></h2>
+      <div class="decnav">${nav(prev,'→ '+(prev!=null?BUCKETS[prev].short:''))}${nav(next,(next!=null?BUCKETS[next].short:'')+' ←')}</div></div>`
+    + groups.map(g=>yearHTML(g.y,g.items)).join('')
+    + `<div class="decfoot">${nav(prev,'→ '+(prev!=null?BUCKETS[prev].label:''))}${nav(next,(next!=null?BUCKETS[next].label:'')+' ←')}</div>`;
 }
-function moreTL(upto){
-  const step=upto||250; const part=FILTERED.slice(shown,shown+step); shown+=part.length;
-  let lastY=$('#tl').lastElementChild?.dataset.y, html='', cur=null;
-  const flush=()=>{if(cur){html+=yearHTML(cur.y,cur.items,cur.y===lastY)}};
-  part.forEach(([e,i])=>{const y=String(e.y??'?'); if(!cur||cur.y!==y){flush();cur={y,items:[]}} cur.items.push([e,i])}); flush();
-  // continue last year's block if the slice split it
-  const tl=$('#tl'); const tmp=document.createElement('div'); tmp.innerHTML=html;
-  [...tmp.children].forEach(b=>{ if(b.dataset.y===lastY&&b.dataset.cont){tl.lastElementChild.querySelector('.evs').append(...b.querySelector('.evs').children)} else tl.append(b)});
-  $('#more').innerHTML=shown<FILTERED.length?`<button class="chip" onclick="moreTL()">نمایش رویدادهای بیشتر (${fa(FILTERED.length-shown)} باقی‌مانده)</button>`:FILTERED.length?`${fa(FILTERED.length)} رویداد`:'';
-}
-function yearHTML(y,items,cont){
-  const ns=new Set(items.map(([e])=>e.n));
-  return `<div class="year" data-y="${y}" ${cont?'data-cont="1"':''}><div class="ylab">${cont?'':`<b>${y==='?'?'بی‌تاریخ':fa(y)}</b>${y!=='?'?`<small>${fa(y-621)}–${fa(y-620)} ش</small>`:''}`}</div>
+function yearHTML(y,items){
+  return `<div class="year" data-y="${y}"><div class="ylab"><b>${y==='?'?'—':fa(y)}</b>${y!=='?'?`<small>${fa(y-621)}–${fa(y-620)} ش</small>`:''}</div>
    <div class="evs">${items.map(([e,i])=>`<div class="ev" style="border-right-color:${col(e.n)}" onclick="openEvent(${i})"><h4>${esc(e.t)}</h4><p>${esc(e.s)}</p>
      <div class="meta"><span style="color:${col(e.n)}">● ${esc(N(e.n).name)}</span><span>${esc(fa(e.d))}${e.ye?' تا '+fa(e.ye):''}</span><span class="tag">${CATS[e.c]||''}</span>${PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div></div>`).join('')}</div></div>`;
-}
-function jumpDec(d){
-  const idx=FILTERED.findIndex(([e])=>e.y>=d); if(idx<0)return;
-  if(idx>=shown)moreTL(idx-shown+60);
-  const el=[...document.querySelectorAll('#tl .year')].find(x=>+x.dataset.y>=d); if(el)el.scrollIntoView({behavior:'smooth'});
 }
 function wLink(name){const w=WBYNAME[norm(name)]; return w?`<a class="chip" href="#/wiki/${w[0]}" onclick="closeModal()"><span class="dot" style="background:${WCOL[w[2]]}"></span>${esc(fa(name))}</a>`:`<span class="chip" style="cursor:default">${esc(fa(name))}</span>`}
 function openEvent(i){
