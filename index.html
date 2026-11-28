@@ -50,8 +50,8 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 .dechead small{color:var(--ink2);font-size:13px;font-weight:400;margin-right:8px}
 .decnav{display:flex;gap:6px}
 .decfoot{display:flex;justify-content:space-between;gap:10px;padding:24px 0 50px}
-.year{display:grid;grid-template-columns:96px 1fr;gap:20px;position:relative}
-.year:before{content:"";position:absolute;right:102px;top:0;bottom:0;border-right:2px solid var(--line)}
+.year{display:grid;grid-template-columns:104px 1fr;gap:20px;position:relative}
+.year:before{content:"";position:absolute;right:110px;top:0;bottom:0;border-right:2px solid var(--line)}
 .ylab{text-align:left;padding-top:10px}
 .ylab b{display:block;font-size:20px}
 .ylab small{color:var(--ink2);font-size:12px}
@@ -93,6 +93,10 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 .ai div{padding:6px 10px 8px;font-size:12.5px;line-height:1.7}
 .ai small{color:var(--ink2)}
 .photo>img{cursor:zoom-in}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:none;background:var(--card);padding:6px 11px;font-size:13px;color:var(--ink2);font-family:inherit}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.ylab b.rng{font-size:16px}
 .dsrc{font-family:var(--ui);font-size:12.5px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 #more{text-align:center;padding:20px;color:var(--ink2)}
 
@@ -190,6 +194,7 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
     <div class="tlsticky">
       <div class="tlbar">
         <select id="tlN" onchange="setTL()"><option value="">همه‌ی راویان</option></select>
+        <span class="seg" id="calSeg"><button data-c="sh" onclick="setCal('sh')">شمسی</button><button data-c="gr" onclick="setCal('gr')">میلادی</button></span>
         <input id="tlQ" placeholder="جستجو در رویدادها…" oninput="debounce(renderTL,250)()">
         <div class="cats" id="tlC"></div>
       </div>
@@ -252,16 +257,58 @@ async function init(){setHH();
   WIDX.forEach(w=>{const k=norm(w[1]); if(!WBYNAME[k]||WBYNAME[k][3]<w[3])WBYNAME[k]=w});
   $('#tagline').textContent=`خط زمانی و دانشنامه از روی ${fa(META.counts.interviews)} مصاحبه‌ی تاریخ شفاهی ایران`;
   META.narrators.map((n,i)=>[n,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name,'fa')).forEach(([n,i])=>$('#tlN').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(n.name)}</option>`));
+  document.querySelectorAll('#calSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===CAL));
   $('#tlC').innerHTML=Object.entries(CATS).map(([k,v])=>`<span class="chip" data-c="${k}" onclick="tgCat('${k}')">${v}</span>`).join('');
   $('#wTypes').innerHTML=Object.entries(WTYPES).map(([k,v])=>`<span class="chip ${k==='all'?'on':''}" data-t="${k}" onclick="setWType('${k}')">${v}</span>`).join('');
   route();
 }
 
+/* ---------- calendar: Iranian solar (default) or Gregorian ---------- */
+let CAL=(()=>{try{return localStorage.getItem('cal')||'sh'}catch(e){return 'sh'}})();
+const JM=['','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const GM={'ژانویه':1,'ژانویهٔ':1,'فوریه':2,'مارس':3,'مارچ':3,'آوریل':4,'آپریل':4,'مه':5,'می':5,'ژوئن':6,'جون':6,'ژوئیه':7,'جولای':7,'اوت':8,'آگوست':8,'اگوست':8,'سپتامبر':9,'اکتبر':10,'نوامبر':11,'دسامبر':12};
+const GMRX=Object.keys(GM).sort((a,b)=>b.length-a.length).join('|');
+const ascii=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function g2j(gy,gm,gd){const g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+  let jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600; const gy2=(gm>2)?(gy+1):gy;
+  let days=(365*gy)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)-80+gd+g_d_m[gm-1];
+  jy+=33*Math.floor(days/12053); days%=12053; jy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){jy+=Math.floor((days-1)/365); days=(days-1)%365}
+  return [jy,(days<186)?1+Math.floor(days/31):7+Math.floor((days-186)/30),1+((days<186)?(days%31):((days-186)%30))]}
+// solar year(s) of an event: the narrator's own solar year from the label if given, else from the Gregorian year/month
+function shY(e){
+  if(!e.y)return null;
+  const lab=ascii(e.d).match(/\b1[234]\d\d\b/g)||[];
+  const own=lab.map(Number).find(n=>n>=1200&&n<=1420&&(n===e.y-621||n===e.y-622));
+  if(own)return [own,own];
+  if(e.m)return e.m<=2?[e.y-622,e.y-622]:e.m===3?[e.y-622,e.y-621]:[e.y-621,e.y-621];
+  return [e.y-622,e.y-621];
+}
+const shKey=e=>{const r=shY(e);return r?r[1]:null};   // year used for ordering/decades
+const shTxt=r=>r[0]===r[1]?fa(r[0]):`${fa(r[0])}–${fa(String(r[1]).slice(-2))}`;
+const yRange=y=>y?shTxt([y-622,y-621]):'';            // when only a Gregorian year is known
+function yearText(e){ if(!e.y)return '—'; return CAL==='sh'?shTxt(shY(e)):fa(e.y) }
+// rewrite Western dates inside a label as solar dates (original kept in brackets)
+function convLabel(d){
+  if(CAL!=='sh'||!d)return fa(esc(d||''));
+  let a=ascii(d);
+  if(/\b1[234]\d\d\b/.test(a))return fa(esc(d));   // the label already gives a solar year: keep it as the narrator said
+  const orig=[], park=x=>{orig.push(x);return `⁣${orig.length-1}⁣`};   // originals parked so they're not converted twice
+  a=a.replace(new RegExp(`(\\d{1,2})\\s*(${GMRX})\\s*(\\d{4})`,'g'),(m,dd,mn,yy)=>{const[j,jm,jd]=g2j(+yy,GM[mn],+dd);return `${jd} ${JM[jm]} ${j} ${park(m)}`});
+  a=a.replace(new RegExp(`(${GMRX})\\s*(\\d{4})`,'g'),(m,mn,yy)=>{const s1=g2j(+yy,GM[mn],1),s2=g2j(+yy,GM[mn],28);
+    const mm=s1[1]===s2[1]?JM[s1[1]]:`${JM[s1[1]]}–${JM[s2[1]]}`;return `${mm} ${s1[0]===s2[0]?s1[0]:s1[0]+'–'+s2[0]} ${park(m)}`});
+  if(!orig.length){const g=a.match(/\b(1[89]\d\d|20[0-2]\d)\b/); if(g)a+=` ${park(ascii(yRange(+g[1]))+' ش')}`}
+  return fa(esc(a).replace(/⁣(\d+)⁣/g,(m,k)=>`<small class="muted">(${esc(orig[+k])})</small>`));
+}
+function setCal(c){CAL=c;try{localStorage.setItem('cal',c)}catch(e){} document.querySelectorAll('#calSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  BUCKETS=[]; CURB=null; renderTL(); if(WD&&location.hash.includes('/wiki/'))openEntry(WD.id)}
+
 /* ---------- timeline: one decade (bucket) at a time ---------- */
 let BUCKETS=[], CURB=null;
+const ykey=e=>CAL==='sh'?shKey(e):e.y;   // ordering/decade year in the chosen calendar
 function buildBuckets(){
   // decades with events; sparse early decades are grouped as «پیش از …»; undated events last
-  const dec={}; EV.forEach(e=>{if(e.y){const d=Math.floor(e.y/10)*10;dec[d]=(dec[d]||0)+1}});
+  const dec={}; EV.forEach(e=>{const y=ykey(e); if(y){const d=Math.floor(y/10)*10;dec[d]=(dec[d]||0)+1}});
   const ds=Object.keys(dec).map(Number).sort((a,b)=>a-b); if(!ds.length)return;
   const firstBig=ds.find(d=>dec[d]>=30)??ds[0];
   BUCKETS=[];
@@ -269,7 +316,7 @@ function buildBuckets(){
   for(let d=firstBig;d<=ds[ds.length-1];d+=10)BUCKETS.push({key:String(d),lo:d,hi:d+10,label:`دهه‌ی ${fa(d)}`,short:fa(d)});
   if(EV.some(e=>!e.y))BUCKETS.push({key:'none',none:true,label:'بی‌تاریخ',short:'بی‌تاریخ'});
 }
-const inB=(e,b)=>b.none?!e.y:(e.y&&e.y>=b.lo&&e.y<b.hi);
+const inB=(e,b)=>{if(b.none)return !e.y; const y=ykey(e); return y&&y>=b.lo&&y<b.hi};
 function tlHash(){const n=$('#tlN').value;return '#/timeline'+(n?`/n/${n}`:'')+(CURB?`/d/${CURB}`:'')}
 function setTL(){history.replaceState(null,'',tlHash()); renderTL()}
 function setBucket(k){CURB=k; history.replaceState(null,'',tlHash()); renderTL(); window.scrollTo({top:0})}
@@ -285,26 +332,27 @@ function renderTL(){
   if(bi<0||!cnt[bi]){bi=cnt.findIndex(c=>c>0); if(bi<0)bi=0; CURB=BUCKETS[bi]?.key; history.replaceState(null,'',tlHash())}
   $('#decades').innerHTML=BUCKETS.map((b,i)=>`<div class="dec ${i===bi?'on':''} ${cnt[i]?'':'empty'}" title="${b.label}: ${fa(cnt[i])} رویداد" onclick="setBucket('${b.key}')"><i style="height:${cnt[i]?Math.max(8,cnt[i]/mx*100):0}%"></i><span>${b.short}</span></div>`).join('');
   const b=BUCKETS[bi]; if(!b){$('#tl').innerHTML='';return}
-  const items=F.filter(([e])=>inB(e,b)).sort((x,y)=>(x[0].y||0)-(y[0].y||0)||(x[0].m||0)-(y[0].m||0));
+  const items=F.filter(([e])=>inB(e,b)).sort((x,y)=>(ykey(x[0])||0)-(ykey(y[0])||0)||(x[0].m||13)-(y[0].m||13));
   const prev=bi>0?bi-1:null, next=bi<BUCKETS.length-1?bi+1:null;
   const nav=(i,txt)=>i==null?'<span></span>':`<button class="chip" onclick="setBucket('${BUCKETS[i].key}')">${txt}</button>`;
   if(!F.length){$('#tl').innerHTML='<div class="loading">رویدادی با این فیلترها نیست.</div>';return}
-  const groups=[]; items.forEach(it=>{const y=String(it[0].y??'?'); if(!groups.length||groups[groups.length-1].y!==y)groups.push({y,items:[]}); groups[groups.length-1].items.push(it)});
+  const groups=[]; items.forEach(it=>{const y=it[0].y?String(ykey(it[0])):'?'; if(!groups.length||groups[groups.length-1].y!==y)groups.push({y,items:[]}); groups[groups.length-1].items.push(it)});
   $('#tl').innerHTML=`<div class="dechead"><h2>${b.label}<small>${fa(items.length)} رویداد</small></h2>
       <div class="decnav">${nav(prev,'→ '+(prev!=null?BUCKETS[prev].short:''))}${nav(next,(next!=null?BUCKETS[next].short:'')+' ←')}</div></div>`
     + groups.map(g=>yearHTML(g.y,g.items)).join('')
     + `<div class="decfoot">${nav(prev,'→ '+(prev!=null?BUCKETS[prev].label:''))}${nav(next,(next!=null?BUCKETS[next].label:'')+' ←')}</div>`;
 }
 function yearHTML(y,items){
-  return `<div class="year" data-y="${y}"><div class="ylab"><b>${y==='?'?'—':fa(y)}</b>${y!=='?'?`<small>${fa(y-621)}–${fa(y-620)} ش</small>`:''}</div>
+  const n=+y, other=y==='?'?'':CAL==='sh'?`${fa(n+621)}–${fa(String(n+622).slice(-2))} م`:`${shTxt([n-622,n-621])} ش`;
+  return `<div class="year" data-y="${esc(y)}"><div class="ylab"><b>${y==='?'?'—':fa(y)}</b>${other?`<small>${other}</small>`:''}</div>
    <div class="evs">${items.map(([e,i])=>`<div class="ev" style="border-right-color:${col(e.n)}" onclick="openEvent(${i})">${e.im?`<img class="thumb" loading="lazy" src="media/${e.im[0].f}" alt="">`:''}<h4>${esc(e.t)}</h4><p>${esc(e.s)}</p>
-     <div class="meta"><span style="color:${col(e.n)}">● ${esc(N(e.n).name)}</span><span>${esc(fa(e.d))}${e.ye?' تا '+fa(e.ye):''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin" title="${e.ds.o?'تاریخ را ویراستار اصلاح کرده است':'تاریخ را ویراستار افزوده است'}">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div></div>`).join('')}</div></div>`;
+     <div class="meta"><span style="color:${col(e.n)}">● ${esc(N(e.n).name)}</span><span>${convLabel(e.d)}${e.ye&&!/\d{4}/.test(ascii(e.d))?' تا '+(CAL==='sh'?yRange(e.ye):fa(e.ye)):''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin" title="${e.ds.o?'تاریخ را ویراستار اصلاح کرده است':'تاریخ را ویراستار افزوده است'}">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div></div>`).join('')}</div></div>`;
 }
 function wLink(name){const w=WBYNAME[norm(name)]; return w?`<a class="chip" href="#/wiki/${w[0]}" onclick="closeModal()"><span class="dot" style="background:${WCOL[w[2]]}"></span>${esc(fa(name))}</a>`:`<span class="chip" style="cursor:default">${esc(fa(name))}</span>`}
 function openEvent(i){
   const e=EV[i], n=N(e.n), nw=WBYNAME[norm(n.name)];
   $('#mT').textContent=e.t;
-  $('#mB').innerHTML=`<div class="meta" style="font-family:var(--ui);margin:0 0 8px"><span>${esc(fa(e.d))}${e.y?` · ${fa(e.y)}`:''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div>
+  $('#mB').innerHTML=`<div class="meta" style="font-family:var(--ui);margin:0 0 8px"><span>${convLabel(e.d)}${e.y?` · ${yearText(e)}${CAL==='sh'?' ش':''} <small class="muted">(${CAL==='sh'?fa(e.y)+' م':shTxt(shY(e))+' ش'})</small>`:''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div>
     ${e.im?photoHTML(e.im,'m'+i):''}${esc(e.s)}${e.q?`<div class="q">«${esc(e.q)}»</div>`:''}
     ${[...e.pe,...e.pl].length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-family:var(--ui)">${[...new Set([...e.pe,...e.pl])].map(wLink).join('')}</div>`:''}
     <div class="dsrc">${e.ds?`${e.ds.o?`راوی این رویداد را «${esc(fa(e.ds.o))}» گفته است؛ ویراستار تاریخ را بر پایه‌ی منبع بیرونی اصلاح کرده است`:'راوی برای این رویداد تاریخی نگفته است؛ تاریخ را ویراستار از منبع بیرونی افزوده است'}${e.ds.u?`: <a href="${esc(e.ds.u)}" target="_blank" rel="noopener">${esc(e.ds.t||'منبع')} ↗</a>`:'.'}${e.ds.nt?` — ${esc(e.ds.nt)}`:''}`
@@ -360,7 +408,7 @@ async function openEntry(id){
      ${d.article?`<div class="wart">${mdArticle(d.article.text,d.article.cites)}</div>
         <div class="wmeta">این مقاله را هوش مصنوعی (Claude) فقط از روی متن مصاحبه‌ها نوشته است؛ برای هر ادعا به بخش مربوط ارجاع داده شده. ${esc(fa(d.article.created||''))}</div>`
       :`<div class="noart">${d.count?`برای این مدخل هنوز مقاله‌ای نوشته نشده. ${d.type==='narrator'?'':`در ${fa(d.count)} بخش از مصاحبه‌ها و از زبان ${fa(nn.length)} راوی از آن یاد شده است.`}`:'این مدخل را ویراستار افزوده است.'}</div>`}
-     ${evs.length?`<div class="sec"><h3>در خط زمانی (${fa(evs.length)})</h3>${evs.slice(0,120).map(([e,i])=>`<div class="wev" onclick="openEvent(${i})"><b>${e.y?fa(e.y):'—'}${e.ds?'<sup title="تاریخ افزوده‌ی ویراستار" style="color:#2d5a88">*</sup>':''}</b><div>${esc(e.t)} <small class="muted">— <span style="color:${col(e.n)}">${esc(N(e.n).name)}</span></small></div></div>`).join('')}${evs.length>120?`<p class="muted">و ${fa(evs.length-120)} رویداد دیگر</p>`:''}</div>`:''}
+     ${evs.length?`<div class="sec"><h3>در خط زمانی (${fa(evs.length)})</h3>${evs.slice(0,120).map(([e,i])=>`<div class="wev" onclick="openEvent(${i})"><b>${yearText(e)}${e.ds?'<sup title="تاریخ افزوده‌ی ویراستار" style="color:#2d5a88">*</sup>':''}</b><div>${esc(e.t)} <small class="muted">— <span style="color:${col(e.n)}">${esc(N(e.n).name)}</span></small></div></div>`).join('')}${evs.length>120?`<p class="muted">و ${fa(evs.length-120)} رویداد دیگر</p>`:''}</div>`:''}
      ${d.passages.length?`<div class="sec"><h3>نمونه‌ای از بخش‌هایی که به آن اشاره دارند</h3>${d.passages.map(p=>`<div class="wp" style="border-color:${col(p.n)}"><b style="color:${col(p.n)}">${esc(N(p.n).name)} · نوار ${fa(p.tp)}</b><br>${esc(p.x)}</div>`).join('')}
         <p class="muted" style="font-size:12.5px">متن کامل هر مصاحبه در <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> در دسترس است.</p></div>`:''}
    </div><div>
@@ -383,7 +431,7 @@ function lbShow(){const p=LB[LBI];
   $('#lbImg').src='media/'+p.f; $('#lbCnt').textContent=LB.length>1?`${fa(LBI+1)} / ${fa(LB.length)}`:'';
   $('#lbCap').innerHTML=[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
   $('#lbLinks').innerHTML=(p.ln||[]).map(l=>l[0]==='w'?`<a class="chip" href="#/wiki/${l[1]}" onclick="lbClose()">${esc(fa(l[2]))}</a>`
-    :`<span class="chip" onclick="lbClose();openEvent(${l[1]})">${l[4]?fa(l[4])+' · ':''}${esc(l[2])}</span>`).join('');
+    :`<span class="chip" onclick="lbClose();openEvent(${l[1]})">${l[4]?(CAL==='sh'?yRange(l[4]):fa(l[4]))+' · ':''}${esc(l[2])}</span>`).join('');
 }
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return; if(e.key==='Escape')lbClose(); if(e.key==='ArrowLeft')lbGo(1); if(e.key==='ArrowRight')lbGo(-1)});
 function albF(){const q=norm(($('#aq')?.value||'').trim());
@@ -393,7 +441,7 @@ function renderAlbum(){
   $('#aTypes').innerHTML=Object.entries(ATYPES).map(([k,v])=>`<span class="chip ${ATYPE===k?'on':''}" onclick="ATYPE='${k}';renderAlbum()">${v}</span>`).join('');
   const L=albF(); $('#aCnt').textContent=`${fa(L.length)} عکس`;
   $('#aGrid').innerHTML=L.map((p,i)=>`<div class="ai" onclick="lbOpen(albF(),${i})"><img loading="lazy" src="media/${p.f}" alt="${esc(p.c||'')}">
-    <div>${p.ln.slice(0,3).map(l=>`<b>${esc(fa(l[2]))}</b>`).join('، ')}${p.ln.length>3?` و ${fa(p.ln.length-3)} دیگر`:''}${p.y?` <small>· ${fa(p.y)}</small>`:''}${p.c?`<br><small>${esc(p.c)}</small>`:''}</div></div>`).join('')
+    <div>${p.ln.slice(0,3).map(l=>`<b>${esc(fa(l[2]))}</b>`).join('، ')}${p.ln.length>3?` و ${fa(p.ln.length-3)} دیگر`:''}${p.y?` <small>· ${CAL==='sh'?yRange(p.y):fa(p.y)}</small>`:''}${p.c?`<br><small>${esc(p.c)}</small>`:''}</div></div>`).join('')
     ||'<div class="loading">عکسی نیست.</div>';
 }
 function photoHTML(L,id){
