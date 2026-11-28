@@ -73,6 +73,8 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 .photo .th img.on{border-color:var(--accent)}
 .mphoto img{width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:8px}
 .wi .av{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none}
+.wnote{background:#eef3f8;border:1px solid #d3dfea;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-family:var(--text);font-size:15.5px;line-height:1.95}
+.wnote small{display:block;font-family:var(--ui);color:var(--ink2);font-size:11.5px;margin-top:4px}
 .dsrc{font-family:var(--ui);font-size:12.5px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 #more{text-align:center;padding:20px;color:var(--ink2)}
 
@@ -330,9 +332,10 @@ async function openEntry(id){
    <span class="wtype" style="color:${WCOL[d.type]}">${TLABEL[d.type]||''}</span>
    <h1>${esc(fa(d.name))}</h1>${d.aliases.length?`<div class="walias">نام‌های دیگر: ${d.aliases.slice(0,12).map(a=>esc(fa(a))).join('، ')}</div>`:''}
    <div class="wgrid"><div>
+     ${d.note?`<div class="wnote">${esc(d.note.t)}<small>توضیح ویراستار${d.note.s?` · <a href="${esc(d.note.s)}" target="_blank" rel="noopener">منبع ↗</a>`:''}</small></div>`:''}
      ${d.article?`<div class="wart">${mdArticle(d.article.text,d.article.cites)}</div>
         <div class="wmeta">این مقاله را هوش مصنوعی (Claude) فقط از روی متن مصاحبه‌ها نوشته است؛ برای هر ادعا به بخش مربوط ارجاع داده شده. ${esc(fa(d.article.created||''))}</div>`
-      :`<div class="noart">برای این مدخل هنوز مقاله‌ای نوشته نشده. ${d.type==='narrator'?'':`در ${fa(d.count)} بخش از مصاحبه‌ها و از زبان ${fa(nn.length)} راوی از آن یاد شده است.`}</div>`}
+      :`<div class="noart">${d.count?`برای این مدخل هنوز مقاله‌ای نوشته نشده. ${d.type==='narrator'?'':`در ${fa(d.count)} بخش از مصاحبه‌ها و از زبان ${fa(nn.length)} راوی از آن یاد شده است.`}`:'این مدخل را ویراستار افزوده است.'}</div>`}
      ${evs.length?`<div class="sec"><h3>در خط زمانی (${fa(evs.length)})</h3>${evs.slice(0,120).map(([e,i])=>`<div class="wev" onclick="openEvent(${i})"><b>${e.y?fa(e.y):'—'}${e.ds?'<sup title="تاریخ افزوده‌ی ویراستار" style="color:#2d5a88">*</sup>':''}</b><div>${esc(e.t)} <small class="muted">— <span style="color:${col(e.n)}">${esc(N(e.n).name)}</span></small></div></div>`).join('')}${evs.length>120?`<p class="muted">و ${fa(evs.length-120)} رویداد دیگر</p>`:''}</div>`:''}
      ${d.passages.length?`<div class="sec"><h3>نمونه‌ای از بخش‌هایی که به آن اشاره دارند</h3>${d.passages.map(p=>`<div class="wp" style="border-color:${col(p.n)}"><b style="color:${col(p.n)}">${esc(N(p.n).name)} · نوار ${fa(p.tp)}</b><br>${esc(p.x)}</div>`).join('')}
         <p class="muted" style="font-size:12.5px">متن کامل هر مصاحبه در <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> در دسترس است.</p></div>`:''}
