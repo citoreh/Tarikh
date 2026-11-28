@@ -64,6 +64,15 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 .tag{border-radius:6px;padding:0 6px;background:var(--paper2)}
 .tag.dashed{border:1px dashed var(--warn);color:var(--warn);background:none}
 .tag.admin{background:#e8eef7;color:#2d5a88}
+.ev .thumb{float:left;width:72px;height:72px;object-fit:cover;border-radius:6px;margin:2px 0 4px 12px}
+.photo{margin-bottom:14px}
+.photo img{width:100%;max-height:360px;object-fit:cover;border-radius:10px;display:block;background:var(--paper2)}
+.photo figcaption{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.7}
+.photo .th{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.photo .th img{width:54px;height:54px;object-fit:cover;border-radius:5px;cursor:pointer;border:2px solid transparent}
+.photo .th img.on{border-color:var(--accent)}
+.mphoto img{width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+.wi .av{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none}
 .dsrc{font-family:var(--ui);font-size:12.5px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 #more{text-align:center;padding:20px;color:var(--ink2)}
 
@@ -262,7 +271,7 @@ function renderTL(){
 }
 function yearHTML(y,items){
   return `<div class="year" data-y="${y}"><div class="ylab"><b>${y==='?'?'—':fa(y)}</b>${y!=='?'?`<small>${fa(y-621)}–${fa(y-620)} ش</small>`:''}</div>
-   <div class="evs">${items.map(([e,i])=>`<div class="ev" style="border-right-color:${col(e.n)}" onclick="openEvent(${i})"><h4>${esc(e.t)}</h4><p>${esc(e.s)}</p>
+   <div class="evs">${items.map(([e,i])=>`<div class="ev" style="border-right-color:${col(e.n)}" onclick="openEvent(${i})">${e.im?`<img class="thumb" loading="lazy" src="media/${e.im[0].f}" alt="">`:''}<h4>${esc(e.t)}</h4><p>${esc(e.s)}</p>
      <div class="meta"><span style="color:${col(e.n)}">● ${esc(N(e.n).name)}</span><span>${esc(fa(e.d))}${e.ye?' تا '+fa(e.ye):''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin" title="${e.ds.o?'تاریخ را ویراستار اصلاح کرده است':'تاریخ را ویراستار افزوده است'}">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div></div>`).join('')}</div></div>`;
 }
 function wLink(name){const w=WBYNAME[norm(name)]; return w?`<a class="chip" href="#/wiki/${w[0]}" onclick="closeModal()"><span class="dot" style="background:${WCOL[w[2]]}"></span>${esc(fa(name))}</a>`:`<span class="chip" style="cursor:default">${esc(fa(name))}</span>`}
@@ -270,7 +279,7 @@ function openEvent(i){
   const e=EV[i], n=N(e.n), nw=WBYNAME[norm(n.name)];
   $('#mT').textContent=e.t;
   $('#mB').innerHTML=`<div class="meta" style="font-family:var(--ui);margin:0 0 8px"><span>${esc(fa(e.d))}${e.y?` · ${fa(e.y)}`:''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div>
-    ${esc(e.s)}${e.q?`<div class="q">«${esc(e.q)}»</div>`:''}
+    ${e.im?photoHTML(e.im,'m'+i):''}${esc(e.s)}${e.q?`<div class="q">«${esc(e.q)}»</div>`:''}
     ${[...e.pe,...e.pl].length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-family:var(--ui)">${[...new Set([...e.pe,...e.pl])].map(wLink).join('')}</div>`:''}
     <div class="dsrc">${e.ds?`${e.ds.o?`راوی این رویداد را «${esc(fa(e.ds.o))}» گفته است؛ ویراستار تاریخ را بر پایه‌ی منبع بیرونی اصلاح کرده است`:'راوی برای این رویداد تاریخی نگفته است؛ تاریخ را ویراستار از منبع بیرونی افزوده است'}${e.ds.u?`: <a href="${esc(e.ds.u)}" target="_blank" rel="noopener">${esc(e.ds.t||'منبع')} ↗</a>`:'.'}${e.ds.nt?` — ${esc(e.ds.nt)}`:''}`
       :`تاریخ از متن مصاحبه${PREC[e.p]?` (${PREC[e.p]}: از قرائن متن)`:''}.`}</div>`;
@@ -288,7 +297,7 @@ function renderWList(){
   if(!WIDX)return; const q=norm($('#wq').value.trim());
   const L=WIDX.filter(w=>(WTYPE==='all'||w[2]===WTYPE)&&(!q||norm(w[1]).includes(q)));
   $('#wCount').textContent=`${fa(L.length)} مدخل`;
-  $('#wItems').innerHTML=L.slice(0,500).map(w=>`<a class="wi ${WCUR===w[0]?'on':''}" href="#/wiki/${w[0]}"><span class="dot" style="background:${w[5]?WCOL[w[2]]:'transparent'};border:1px solid ${WCOL[w[2]]}"></span><span class="n">${esc(fa(w[1]))}</span><span class="c">${fa(w[3])}</span></a>`).join('')
+  $('#wItems').innerHTML=L.slice(0,500).map(w=>`<a class="wi ${WCUR===w[0]?'on':''}" href="#/wiki/${w[0]}">${w[6]?`<img class="av" loading="lazy" src="media/${w[6]}" alt="">`:`<span class="dot" style="background:${w[5]?WCOL[w[2]]:'transparent'};border:1px solid ${WCOL[w[2]]}"></span>`}<span class="n">${esc(fa(w[1]))}</span><span class="c">${fa(w[3])}</span></a>`).join('')
     +(L.length>500?`<div class="wfoot">${fa(L.length-500)} مدخل دیگر؛ جستجو کنید</div>`:'');
 }
 function wHome(){
@@ -328,6 +337,7 @@ async function openEntry(id){
      ${d.passages.length?`<div class="sec"><h3>نمونه‌ای از بخش‌هایی که به آن اشاره دارند</h3>${d.passages.map(p=>`<div class="wp" style="border-color:${col(p.n)}"><b style="color:${col(p.n)}">${esc(N(p.n).name)} · نوار ${fa(p.tp)}</b><br>${esc(p.x)}</div>`).join('')}
         <p class="muted" style="font-size:12.5px">متن کامل هر مصاحبه در <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> در دسترس است.</p></div>`:''}
    </div><div>
+     ${(d.images||[]).length?photoHTML(d.images,'w'):''}
      ${ni?`<div class="box"><h4>مصاحبه</h4>${esc(ni.full)}<br>${esc(ni.date)} · ${esc(ni.place)}<br>مصاحبه‌کننده: ${esc(ni.interviewer)}<br>${fa(ni.tapes)} نوار
        ${ni.bio.length?`<div class="muted" style="margin-top:8px;font-size:12px">${ni.bio.map(esc).join('<br>')}</div>`:''}
        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><a class="chip" href="#/timeline/n/${d.narrator}">خط زمانی این راوی</a>${ni.source?`<a class="chip" href="${esc(ni.source)}" target="_blank" rel="noopener">متن کامل ↗</a>`:''}</div></div>`:''}
@@ -337,6 +347,15 @@ async function openEntry(id){
    </div></div>`;
   window.scrollTo(0,0);
 }
+function photoHTML(L,id){
+  const cap=p=>[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
+  return `<figure class="photo ${id.startsWith('m')?'mphoto':''}" id="ph-${id}" style="margin:0 0 14px"><img src="media/${L[0].f}" alt="${esc(L[0].c||'')}"><figcaption>${cap(L[0])}</figcaption>
+    ${L.length>1?`<div class="th">${L.map((p,k)=>`<img class="${k?'':'on'}" src="media/${p.f}" alt="" onclick='phShow("${id}",${k},${JSON.stringify(L).replace(/'/g,"&#39;")})'>`).join('')}</div>`:''}</figure>`;
+}
+function phShow(id,k,L){const f=document.getElementById('ph-'+id); const p=L[k];
+  f.querySelector(':scope>img').src='media/'+p.f;
+  f.querySelector('figcaption').innerHTML=[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
+  f.querySelectorAll('.th img').forEach((x,j)=>x.classList.toggle('on',j===k))}
 function openCite(k){
   const c=WD.article.cites[k], n=N(c.n);
   $('#mT').textContent=`${n.name} · نوار ${fa(c.tp)}`;
