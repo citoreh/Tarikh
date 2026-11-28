@@ -75,6 +75,24 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 .wi .av{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none}
 .wnote{background:#eef3f8;border:1px solid #d3dfea;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-family:var(--text);font-size:15.5px;line-height:1.95}
 .wnote small{display:block;font-family:var(--ui);color:var(--ink2);font-size:11.5px;margin-top:4px}
+#lb{position:fixed;inset:0;background:rgba(20,14,8,.93);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#lb.on{display:flex}
+#lb img{max-width:92vw;max-height:72vh;object-fit:contain;border-radius:6px}
+#lb .cap{color:#eee4d4;max-width:880px;text-align:center;margin-top:12px;font-size:14px;line-height:1.9}
+#lb .cap a{color:#f3c9a8}
+#lb .links{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+#lb .links .chip{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:30px;width:46px;height:62px;border-radius:8px}
+#lb .nav.prev{right:12px}#lb .nav.next{left:12px}
+#lb .close{position:absolute;top:10px;left:14px;background:none;border:none;color:#fff;font-size:30px}
+#lb .cnt{position:absolute;top:16px;right:18px;color:#bba;font-size:12px}
+.abar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 0}
+.agrid{columns:4 230px;column-gap:12px;padding-bottom:60px}
+.ai{break-inside:avoid;margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.ai img{width:100%;display:block}
+.ai div{padding:6px 10px 8px;font-size:12.5px;line-height:1.7}
+.ai small{color:var(--ink2)}
+.photo>img{cursor:zoom-in}
 .dsrc{font-family:var(--ui);font-size:12.5px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 #more{text-align:center;padding:20px;color:var(--ink2)}
 
@@ -165,7 +183,7 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 <body>
 <header><div class="hin">
   <div class="brand"><h1>تاریخ شفاهی</h1><p id="tagline">خط زمانی و دانشنامه از روی مصاحبه‌های تاریخ شفاهی ایران</p></div>
-  <nav><a href="#/timeline" data-v="timeline">خط زمانی</a><a href="#/wiki" data-v="wiki">دانشنامه</a><a href="#/about" data-v="about">درباره</a></nav>
+  <nav><a href="#/timeline" data-v="timeline">خط زمانی</a><a href="#/wiki" data-v="wiki">دانشنامه</a><a href="#/album" data-v="album" id="navAlbum">آلبوم</a><a href="#/about" data-v="about">درباره</a></nav>
 </div></header>
 <main>
   <section class="view" id="timeline">
@@ -189,8 +207,12 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
       <div id="wPage"></div>
     </div>
   </section>
+  <section class="view" id="album"><div class="abar" id="aBar"></div><div class="agrid" id="aGrid"></div></section>
   <section class="view" id="about"><div class="about" id="aboutBody"></div></section>
 </main>
+<div id="lb" onclick="if(event.target===this)lbClose()"><button class="close" onclick="lbClose()">×</button><span class="cnt" id="lbCnt"></span>
+  <button class="nav prev" onclick="lbGo(-1)">›</button><img id="lbImg" alt=""><button class="nav next" onclick="lbGo(1)">‹</button>
+  <div class="cap" id="lbCap"></div><div class="links" id="lbLinks"></div></div>
 <div id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox"><header><h3 id="mT"></h3><button class="x" onclick="closeModal()">×</button></header><div class="mbody" id="mB"></div><div class="mfoot" id="mF"></div></div></div>
 
 <script>
@@ -218,6 +240,7 @@ async function route(){
   if(v==='timeline'){ const n=h.indexOf('n'), d=h.indexOf('d'); $('#tlN').value=n>0?(h[n+1]||''):''; if(d>0)CURB=h[d+1]; renderTL() }
   if(v==='wiki'){ renderWList(); if(h[1])openEntry(h[1]); else {$('#wikiWrap').classList.remove('page'); $('#wPage').innerHTML=wHome()} }
   if(v==='about')renderAbout();
+  if(v==='album')renderAlbum();
 }
 window.addEventListener('hashchange',route);
 
@@ -225,6 +248,7 @@ function setHH(){document.documentElement.style.setProperty('--hh',document.quer
 window.addEventListener('resize',setHH);
 async function init(){setHH();
   [META,EV,WIDX]=await Promise.all([J('data/meta.json'),J('data/events.json'),J('data/wiki-index.json')]);
+  ALB=await J('data/album.json').catch(()=>[]); if(!ALB.length)$('#navAlbum').style.display='none';
   WIDX.forEach(w=>{const k=norm(w[1]); if(!WBYNAME[k]||WBYNAME[k][3]<w[3])WBYNAME[k]=w});
   $('#tagline').textContent=`خط زمانی و دانشنامه از روی ${fa(META.counts.interviews)} مصاحبه‌ی تاریخ شفاهی ایران`;
   META.narrators.map((n,i)=>[n,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name,'fa')).forEach(([n,i])=>$('#tlN').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(n.name)}</option>`));
@@ -350,13 +374,36 @@ async function openEntry(id){
    </div></div>`;
   window.scrollTo(0,0);
 }
+let PHL={}, ALB=[], ATYPE='all', LB=[], LBI=0;
+const ATYPES={all:'همه',person:'اشخاص',narrator:'راویان',event:'رویدادها',place:'مکان‌ها',org:'نهادها',topic:'موضوع‌ها'};
+function lbOpen(list,i){LB=list;LBI=i||0;lbShow();$('#lb').classList.add('on')}
+function lbClose(){$('#lb').classList.remove('on')}
+function lbGo(d){LBI=(LBI+d+LB.length)%LB.length;lbShow()}
+function lbShow(){const p=LB[LBI];
+  $('#lbImg').src='media/'+p.f; $('#lbCnt').textContent=LB.length>1?`${fa(LBI+1)} / ${fa(LB.length)}`:'';
+  $('#lbCap').innerHTML=[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
+  $('#lbLinks').innerHTML=(p.ln||[]).map(l=>l[0]==='w'?`<a class="chip" href="#/wiki/${l[1]}" onclick="lbClose()">${esc(fa(l[2]))}</a>`
+    :`<span class="chip" onclick="lbClose();openEvent(${l[1]})">${l[4]?fa(l[4])+' · ':''}${esc(l[2])}</span>`).join('');
+}
+document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return; if(e.key==='Escape')lbClose(); if(e.key==='ArrowLeft')lbGo(1); if(e.key==='ArrowRight')lbGo(-1)});
+function albF(){const q=norm(($('#aq')?.value||'').trim());
+  return ALB.filter(p=>(ATYPE==='all'||p.ln.some(l=>l[3]===ATYPE))&&(!q||p.ln.some(l=>norm(l[2]).includes(q))||norm(p.c).includes(q)))}
+function renderAlbum(){
+  if(!$('#aq'))$('#aBar').innerHTML=`<span id="aTypes" style="display:flex;gap:6px;flex-wrap:wrap"></span><input id="aq" placeholder="جستجوی نام یا توضیح…" oninput="renderAlbum()"><span class="muted" id="aCnt" style="font-size:13px"></span>`;
+  $('#aTypes').innerHTML=Object.entries(ATYPES).map(([k,v])=>`<span class="chip ${ATYPE===k?'on':''}" onclick="ATYPE='${k}';renderAlbum()">${v}</span>`).join('');
+  const L=albF(); $('#aCnt').textContent=`${fa(L.length)} عکس`;
+  $('#aGrid').innerHTML=L.map((p,i)=>`<div class="ai" onclick="lbOpen(albF(),${i})"><img loading="lazy" src="media/${p.f}" alt="${esc(p.c||'')}">
+    <div>${p.ln.slice(0,3).map(l=>`<b>${esc(fa(l[2]))}</b>`).join('، ')}${p.ln.length>3?` و ${fa(p.ln.length-3)} دیگر`:''}${p.y?` <small>· ${fa(p.y)}</small>`:''}${p.c?`<br><small>${esc(p.c)}</small>`:''}</div></div>`).join('')
+    ||'<div class="loading">عکسی نیست.</div>';
+}
 function photoHTML(L,id){
   const cap=p=>[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
-  return `<figure class="photo ${id.startsWith('m')?'mphoto':''}" id="ph-${id}" style="margin:0 0 14px"><img src="media/${L[0].f}" alt="${esc(L[0].c||'')}"><figcaption>${cap(L[0])}</figcaption>
+  PHL[id]=L;
+  return `<figure class="photo ${id.startsWith('m')?'mphoto':''}" id="ph-${id}" style="margin:0 0 14px"><img src="media/${L[0].f}" alt="${esc(L[0].c||'')}" onclick="lbOpen(PHL['${id}'].map(p=>({...p,ln:[]})),+(this.dataset.k||0))"><figcaption>${cap(L[0])}</figcaption>
     ${L.length>1?`<div class="th">${L.map((p,k)=>`<img class="${k?'':'on'}" src="media/${p.f}" alt="" onclick='phShow("${id}",${k},${JSON.stringify(L).replace(/'/g,"&#39;")})'>`).join('')}</div>`:''}</figure>`;
 }
 function phShow(id,k,L){const f=document.getElementById('ph-'+id); const p=L[k];
-  f.querySelector(':scope>img').src='media/'+p.f;
+  f.querySelector(':scope>img').src='media/'+p.f; f.querySelector(':scope>img').dataset.k=k;
   f.querySelector('figcaption').innerHTML=[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
   f.querySelectorAll('.th img').forEach((x,j)=>x.classList.toggle('on',j===k))}
 function openCite(k){
