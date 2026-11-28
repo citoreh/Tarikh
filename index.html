@@ -263,16 +263,16 @@ function renderTL(){
 function yearHTML(y,items){
   return `<div class="year" data-y="${y}"><div class="ylab"><b>${y==='?'?'—':fa(y)}</b>${y!=='?'?`<small>${fa(y-621)}–${fa(y-620)} ش</small>`:''}</div>
    <div class="evs">${items.map(([e,i])=>`<div class="ev" style="border-right-color:${col(e.n)}" onclick="openEvent(${i})"><h4>${esc(e.t)}</h4><p>${esc(e.s)}</p>
-     <div class="meta"><span style="color:${col(e.n)}">● ${esc(N(e.n).name)}</span><span>${esc(fa(e.d))}${e.ye?' تا '+fa(e.ye):''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin" title="تاریخ را ویراستار افزوده است">تاریخ: افزوده‌ی ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div></div>`).join('')}</div></div>`;
+     <div class="meta"><span style="color:${col(e.n)}">● ${esc(N(e.n).name)}</span><span>${esc(fa(e.d))}${e.ye?' تا '+fa(e.ye):''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin" title="${e.ds.o?'تاریخ را ویراستار اصلاح کرده است':'تاریخ را ویراستار افزوده است'}">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div></div>`).join('')}</div></div>`;
 }
 function wLink(name){const w=WBYNAME[norm(name)]; return w?`<a class="chip" href="#/wiki/${w[0]}" onclick="closeModal()"><span class="dot" style="background:${WCOL[w[2]]}"></span>${esc(fa(name))}</a>`:`<span class="chip" style="cursor:default">${esc(fa(name))}</span>`}
 function openEvent(i){
   const e=EV[i], n=N(e.n), nw=WBYNAME[norm(n.name)];
   $('#mT').textContent=e.t;
-  $('#mB').innerHTML=`<div class="meta" style="font-family:var(--ui);margin:0 0 8px"><span>${esc(fa(e.d))}${e.y?` · ${fa(e.y)}`:''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin">تاریخ: افزوده‌ی ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div>
+  $('#mB').innerHTML=`<div class="meta" style="font-family:var(--ui);margin:0 0 8px"><span>${esc(fa(e.d))}${e.y?` · ${fa(e.y)}`:''}</span><span class="tag">${CATS[e.c]||''}</span>${e.ds?`<span class="tag admin">تاریخ: ${e.ds.o?'اصلاح':'افزوده‌ی'} ویراستار</span>`:PREC[e.p]?`<span class="tag dashed">${PREC[e.p]}</span>`:''}</div>
     ${esc(e.s)}${e.q?`<div class="q">«${esc(e.q)}»</div>`:''}
     ${[...e.pe,...e.pl].length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-family:var(--ui)">${[...new Set([...e.pe,...e.pl])].map(wLink).join('')}</div>`:''}
-    <div class="dsrc">${e.ds?`راوی برای این رویداد تاریخی نگفته است؛ تاریخ را ویراستار از منبع بیرونی افزوده است${e.ds.u?`: <a href="${esc(e.ds.u)}" target="_blank" rel="noopener">${esc(e.ds.t||'منبع')} ↗</a>`:'.'}${e.ds.nt?` — ${esc(e.ds.nt)}`:''}`
+    <div class="dsrc">${e.ds?`${e.ds.o?`راوی این رویداد را «${esc(fa(e.ds.o))}» گفته است؛ ویراستار تاریخ را بر پایه‌ی منبع بیرونی اصلاح کرده است`:'راوی برای این رویداد تاریخی نگفته است؛ تاریخ را ویراستار از منبع بیرونی افزوده است'}${e.ds.u?`: <a href="${esc(e.ds.u)}" target="_blank" rel="noopener">${esc(e.ds.t||'منبع')} ↗</a>`:'.'}${e.ds.nt?` — ${esc(e.ds.nt)}`:''}`
       :`تاریخ از متن مصاحبه${PREC[e.p]?` (${PREC[e.p]}: از قرائن متن)`:''}.`}</div>`;
   $('#mF').innerHTML=`<span style="color:${col(e.n)}">● به روایت ${nw?`<a href="#/wiki/${nw[0]}" onclick="closeModal()">${esc(n.name)}</a>`:esc(n.name)}</span> · نوار ${fa(e.tp)}
     ${n.source?`· <a href="${esc(n.source)}" target="_blank" rel="noopener">متن کامل مصاحبه ↗</a>`:''}`;
@@ -352,7 +352,7 @@ function renderAbout(){
    <p>این خط زمانی و دانشنامه از روی متن مصاحبه‌های تاریخ شفاهی ساخته شده است: گفت‌وگوهای بلند با سیاستمداران، دیپلمات‌ها، نظامیان، روزنامه‌نگاران و فعالان ایرانی درباره‌ی تجربه‌ی کاری و خاطرات شخصی‌شان. متن مصاحبه‌ها از <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> (طرح تاریخ شفاهی ایران، دانشگاه هاروارد) آمده و همه‌ی حقوق آن‌ها از آنِ صاحبانشان است؛ این‌جا فقط پاره‌های کوتاه نقل می‌شود و برای متن کامل به منبع پیوند داده شده است.</p>
    <div class="stats"><div><b>${fa(c.interviews)}</b><span>راوی</span></div><div><b>${fa(c.tapes)}</b><span>نوار</span></div><div><b>${fa(c.events)}</b><span>رویداد</span></div><div><b>${fa(c.entries)}</b><span>مدخل</span></div></div>
    <p><b>چطور ساخته شده؟</b> رویدادهای خط زمانی، عنوان‌ها و خلاصه‌ها و مقاله‌های دانشنامه را هوش مصنوعی (Claude) از روی متن مصاحبه‌ها استخراج کرده و نوشته است. این‌ها روایت‌های شخصی‌اند، نه واقعیت‌های راستی‌آزمایی‌شده؛ تاریخ‌هایی که «تقریبی» یا «استنباطی» علامت خورده‌اند را با متن اصلی بسنجید. ممکن است در استخراج خطا راه یافته باشد.</p>
-   <p><b>منبع تاریخ‌ها.</b> تاریخ هر رویداد از خودِ متن مصاحبه است، مگر رویدادهایی که برچسب «تاریخ: افزوده‌ی ویراستار» دارند: راوی برای آن‌ها تاریخی نگفته و ویراستار پس از بررسی، تاریخ را از منبعی بیرونی (بیشتر ویکی‌پدیا) افزوده یا اصلاح کرده است. منبع هر کدام در جزئیات رویداد پیوند داده شده است.</p>
+   <p><b>منبع تاریخ‌ها.</b> تاریخ هر رویداد از خودِ متن مصاحبه است، مگر رویدادهایی که برچسب «تاریخ: افزوده‌ی ویراستار» یا «تاریخ: اصلاح ویراستار» دارند: راوی برای آن‌ها تاریخی نگفته یا تاریخی تقریبی گفته، و ویراستار پس از بررسی، تاریخ را از منبعی بیرونی (بیشتر ویکی‌پدیا) افزوده یا اصلاح کرده است. منبع هر کدام، و در صورت اصلاح، گفته‌ی خود راوی، در جزئیات رویداد آمده است.</p>
    <p class="muted" style="font-family:var(--ui);font-size:13px">آخرین به‌روزرسانی: ${fa(META.generated)}</p>
    <h2>راویان</h2><div class="nlist">${META.narrators.map((n,i)=>[n,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name,'fa')).map(([n,i])=>{const w=WBYNAME[norm(n.name)];return `<a href="${w?'#/wiki/'+w[0]:'#/timeline/n/'+i}"><span class="dot" style="background:${col(i)}"></span> ${esc(n.name)} <small class="muted">${esc(n.date)}</small></a>`}).join('')}</div>`;
 }
