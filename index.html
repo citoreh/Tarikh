@@ -97,6 +97,9 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
 .seg button{border:none;background:var(--card);padding:6px 11px;font-size:13px;color:var(--ink2);font-family:inherit}
 .seg button.on{background:var(--ink);color:var(--paper)}
 .ylab b.rng{font-size:16px}
+.wdbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.9}
+.wdbox h4{margin:0 0 6px;font-size:12px;color:var(--ink2);font-weight:500}
+.wdbox ul{margin:4px 0 0;padding-right:18px}
 .dsrc{font-family:var(--ui);font-size:12.5px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 #more{text-align:center;padding:20px;color:var(--ink2)}
 
@@ -413,6 +416,7 @@ async function openEntry(id){
         <p class="muted" style="font-size:12.5px">متن کامل هر مصاحبه در <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> در دسترس است.</p></div>`:''}
    </div><div>
      ${(d.images||[]).length?photoHTML(d.images,'w'):''}
+     ${d.wd?wdFactsHTML(d.wd):''}
      ${ni?`<div class="box"><h4>مصاحبه</h4>${esc(ni.full)}<br>${esc(ni.date)} · ${esc(ni.place)}<br>مصاحبه‌کننده: ${esc(ni.interviewer)}<br>${fa(ni.tapes)} نوار
        ${ni.bio.length?`<div class="muted" style="margin-top:8px;font-size:12px">${ni.bio.map(esc).join('<br>')}</div>`:''}
        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><a class="chip" href="#/timeline/n/${d.narrator}">خط زمانی این راوی</a>${ni.source?`<a class="chip" href="${esc(ni.source)}" target="_blank" rel="noopener">متن کامل ↗</a>`:''}</div></div>`:''}
@@ -443,6 +447,18 @@ function renderAlbum(){
   $('#aGrid').innerHTML=L.map((p,i)=>`<div class="ai" onclick="lbOpen(albF(),${i})"><img loading="lazy" src="media/${p.f}" alt="${esc(p.c||'')}">
     <div>${p.ln.slice(0,3).map(l=>`<b>${esc(fa(l[2]))}</b>`).join('، ')}${p.ln.length>3?` و ${fa(p.ln.length-3)} دیگر`:''}${p.y?` <small>· ${CAL==='sh'?yRange(p.y):fa(p.y)}</small>`:''}${p.c?`<br><small>${esc(p.c)}</small>`:''}</div></div>`).join('')
     ||'<div class="loading">عکسی نیست.</div>';
+}
+function wdDate(t){ if(!t||!t.y)return '';
+  if(CAL==='sh'&&t.d&&t.m&&t.y>1600){const [j,jm,jd]=g2j(t.y,t.m,t.d); return `${fa(jd)} ${JM[jm]} ${fa(j)} <small class="muted">(${fa(t.y)})</small>`}
+  return CAL==='sh'?`${yRange(t.y)} <small class="muted">(${fa(t.y)})</small>`:fa(t.y) }
+function wdFactsHTML(f){
+  const life=(f.born||f.died)?`${f.born?`زاده‌ی ${wdDate(f.born)}${f.born_place?` در ${esc(f.born_place)}`:''}`:''}${f.died?`<br>درگذشته‌ی ${wdDate(f.died)}${f.died_place?` در ${esc(f.died_place)}`:''}`:''}`:'';
+  const span=(f.start||f.end)?`${f.start?`آغاز: ${wdDate(f.start)}`:''}${f.end?` · پایان: ${wdDate(f.end)}`:''}`:'';
+  const yr=y=>CAL==='sh'?yRange(y):fa(y);
+  const pos=(f.positions||[]).filter(p=>p.t).slice(0,10);
+  return `<div class="wdbox"><h4>از ویکی‌داده</h4>${f.desc?`<div>${esc(f.desc)}</div>`:''}${life?`<div>${life}</div>`:''}${span?`<div>${span}</div>`:''}${f.country?`<div>کشور: ${esc(f.country)}</div>`:''}
+    ${pos.length?`<ul>${pos.map(p=>`<li>${esc(p.t)}${p.from||p.to?` <small class="muted">(${p.from?yr(p.from):'…'}–${p.to?yr(p.to):'…'})</small>`:''}</li>`).join('')}</ul>`:''}
+    <div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap">${f.links?.fa?`<a href="${esc(f.links.fa)}" target="_blank" rel="noopener">ویکی‌پدیای فارسی ↗</a>`:''}${f.links?.en?`<a href="${esc(f.links.en)}" target="_blank" rel="noopener">English Wikipedia ↗</a>`:''}<a href="https://www.wikidata.org/wiki/${esc(f.qid)}" target="_blank" rel="noopener">ویکی‌داده ↗</a></div></div>`;
 }
 function photoHTML(L,id){
   const cap=p=>[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
