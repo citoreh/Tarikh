@@ -360,8 +360,8 @@ function openEvent(i){
     ${[...e.pe,...e.pl].length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-family:var(--ui)">${[...new Set([...e.pe,...e.pl])].map(wLink).join('')}</div>`:''}
     <div class="dsrc">${e.ds?`${e.ds.o?`راوی این رویداد را «${esc(fa(e.ds.o))}» گفته است؛ ویراستار تاریخ را بر پایه‌ی منبع بیرونی اصلاح کرده است`:'راوی برای این رویداد تاریخی نگفته است؛ تاریخ را ویراستار از منبع بیرونی افزوده است'}${e.ds.u?`: <a href="${esc(e.ds.u)}" target="_blank" rel="noopener">${esc(e.ds.t||'منبع')} ↗</a>`:'.'}${e.ds.nt?` — ${esc(e.ds.nt)}`:''}`
       :`تاریخ از متن مصاحبه${PREC[e.p]?` (${PREC[e.p]}: از قرائن متن)`:''}.`}</div>`;
-  $('#mF').innerHTML=`<span style="color:${col(e.n)}">● به روایت ${nw?`<a href="#/wiki/${nw[0]}" onclick="closeModal()">${esc(n.name)}</a>`:esc(n.name)}</span> · نوار ${fa(e.tp)}
-    ${n.source?`· <a href="${esc(n.source)}" target="_blank" rel="noopener">متن کامل مصاحبه ↗</a>`:''}`;
+  $('#mF').innerHTML=`<span style="color:${col(e.n)}">● به روایت ${nw?`<a href="#/wiki/${nw[0]}" onclick="closeModal()">${esc(n.name)}</a>`:esc(n.name)}</span> · ${TP(e)}
+    ${e.src?`· <a href="${esc(e.src)}" target="_blank" rel="noopener">ویدیوی اصلی از همین لحظه ↗</a>`:n.source?`· <a href="${esc(n.source)}" target="_blank" rel="noopener">متن کامل مصاحبه ↗</a>`:''}`;
   $('#modal').classList.add('on');
 }
 function closeModal(){$('#modal').classList.remove('on')}
@@ -389,7 +389,7 @@ function wHome(){
 function mdArticle(t,cites){
   let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
   h=h.replace(/\[(\d+)\]/g,(_,k)=>{const c=cites[k]; if(!c)return ''; const n=N(c.n);
-    return `<span class="cite" style="border-color:${col(c.n)};color:${col(c.n)}" onclick="openCite(${k})" title="${esc(n.name)}، نوار ${fa(c.tp)}">${esc(n.name.split(' ').slice(-1)[0])} ${fa(c.tp)}</span>`});
+    return `<span class="cite" style="border-color:${col(c.n)};color:${col(c.n)}" onclick="openCite(${k})" title="${esc(n.name)}، ${TP(c)}">${esc(n.name.split(' ').slice(-1)[0])} ${fa(c.tp)}</span>`});
   return h.split(/\n{2,}/).map(b=>{const L=b.split('\n');
     if(/^#{1,3}\s/.test(b))return '<h2>'+b.replace(/^#+\s*/,'')+'</h2>';
     if(L.every(l=>/^\s*([-*•]|\d+[.)])\s+/.test(l)||!l.trim()))return '<ul>'+L.filter(l=>l.trim()).map(l=>'<li>'+l.replace(/^\s*([-*•]|\d+[.)])\s+/,'')+'</li>').join('')+'</ul>';
@@ -412,7 +412,7 @@ async function openEntry(id){
         <div class="wmeta">این مقاله را هوش مصنوعی (Claude) فقط از روی متن مصاحبه‌ها نوشته است؛ برای هر ادعا به بخش مربوط ارجاع داده شده. ${esc(fa(d.article.created||''))}</div>`
       :`<div class="noart">${d.count?`برای این مدخل هنوز مقاله‌ای نوشته نشده. ${d.type==='narrator'?'':`در ${fa(d.count)} بخش از مصاحبه‌ها و از زبان ${fa(nn.length)} راوی از آن یاد شده است.`}`:'این مدخل را ویراستار افزوده است.'}</div>`}
      ${evs.length?`<div class="sec"><h3>در خط زمانی (${fa(evs.length)})</h3>${evs.slice(0,120).map(([e,i])=>`<div class="wev" onclick="openEvent(${i})"><b>${yearText(e)}${e.ds?'<sup title="تاریخ افزوده‌ی ویراستار" style="color:#2d5a88">*</sup>':''}</b><div>${esc(e.t)} <small class="muted">— <span style="color:${col(e.n)}">${esc(N(e.n).name)}</span></small></div></div>`).join('')}${evs.length>120?`<p class="muted">و ${fa(evs.length-120)} رویداد دیگر</p>`:''}</div>`:''}
-     ${d.passages.length?`<div class="sec"><h3>نمونه‌ای از بخش‌هایی که به آن اشاره دارند</h3>${d.passages.map(p=>`<div class="wp" style="border-color:${col(p.n)}"><b style="color:${col(p.n)}">${esc(N(p.n).name)} · نوار ${fa(p.tp)}</b><br>${esc(p.x)}</div>`).join('')}
+     ${d.passages.length?`<div class="sec"><h3>نمونه‌ای از بخش‌هایی که به آن اشاره دارند</h3>${d.passages.map(p=>`<div class="wp" style="border-color:${col(p.n)}"><b style="color:${col(p.n)}">${esc(N(p.n).name)} · ${TP(p)}</b>${p.src?` <a href="${esc(p.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">ویدیو ↗</a>`:''}<br>${esc(p.x)}</div>`).join('')}
         <p class="muted" style="font-size:12.5px">متن کامل هر مصاحبه در <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> در دسترس است.</p></div>`:''}
    </div><div>
      ${(d.images||[]).length?photoHTML(d.images,'w'):''}
@@ -470,11 +470,12 @@ function phShow(id,k,L){const f=document.getElementById('ph-'+id); const p=L[k];
   f.querySelector(':scope>img').src='media/'+p.f; f.querySelector(':scope>img').dataset.k=k;
   f.querySelector('figcaption').innerHTML=[p.c&&esc(p.c),p.cr&&('عکس: '+esc(p.cr)),p.l&&esc(p.l),p.s&&`<a href="${esc(p.s)}" target="_blank" rel="noopener">منبع ↗</a>`].filter(Boolean).join(' · ');
   f.querySelectorAll('.th img').forEach((x,j)=>x.classList.toggle('on',j===k))}
+function TP(x){return (x.u||'نوار')+' '+fa(x.tp)}
 function openCite(k){
   const c=WD.article.cites[k], n=N(c.n);
-  $('#mT').textContent=`${n.name} · نوار ${fa(c.tp)}`;
+  $('#mT').textContent=`${n.name} · ${TP(c)}`;
   $('#mB').innerHTML=esc(c.x);
-  $('#mF').innerHTML=`پاره‌ای کوتاه از متن مصاحبه · ${n.source?`<a href="${esc(n.source)}" target="_blank" rel="noopener">خواندن متن کامل در iranhistory.net ↗</a>`:''}`;
+  $('#mF').innerHTML=`پاره‌ای کوتاه از متن مصاحبه · ${c.src?`<a href="${esc(c.src)}" target="_blank" rel="noopener">دیدن همین بخش در ویدیوی اصلی ↗</a>`:n.source?`<a href="${esc(n.source)}" target="_blank" rel="noopener">خواندن متن کامل در iranhistory.net ↗</a>`:''}`;
   $('#modal').classList.add('on');
 }
 
@@ -483,7 +484,7 @@ function renderAbout(){
   const c=META.counts;
   $('#aboutBody').innerHTML=`<h2>درباره‌ی این صفحه</h2>
    <p>این خط زمانی و دانشنامه از روی متن مصاحبه‌های تاریخ شفاهی ساخته شده است: گفت‌وگوهای بلند با سیاستمداران، دیپلمات‌ها، نظامیان، روزنامه‌نگاران و فعالان ایرانی درباره‌ی تجربه‌ی کاری و خاطرات شخصی‌شان. متن مصاحبه‌ها از <a href="https://iranhistory.net" target="_blank" rel="noopener">iranhistory.net</a> (طرح تاریخ شفاهی ایران، دانشگاه هاروارد) آمده و همه‌ی حقوق آن‌ها از آنِ صاحبانشان است؛ این‌جا فقط پاره‌های کوتاه نقل می‌شود و برای متن کامل به منبع پیوند داده شده است.</p>
-   <div class="stats"><div><b>${fa(c.interviews)}</b><span>راوی</span></div><div><b>${fa(c.tapes)}</b><span>نوار</span></div><div><b>${fa(c.events)}</b><span>رویداد</span></div><div><b>${fa(c.entries)}</b><span>مدخل</span></div></div>
+   <div class="stats"><div><b>${fa(c.interviews)}</b><span>راوی</span></div><div><b>${fa(c.tapes)}</b><span>نوار و بخش</span></div><div><b>${fa(c.events)}</b><span>رویداد</span></div><div><b>${fa(c.entries)}</b><span>مدخل</span></div></div>
    <p><b>چطور ساخته شده؟</b> رویدادهای خط زمانی، عنوان‌ها و خلاصه‌ها و مقاله‌های دانشنامه را هوش مصنوعی (Claude) از روی متن مصاحبه‌ها استخراج کرده و نوشته است. این‌ها روایت‌های شخصی‌اند، نه واقعیت‌های راستی‌آزمایی‌شده؛ تاریخ‌هایی که «تقریبی» یا «استنباطی» علامت خورده‌اند را با متن اصلی بسنجید. ممکن است در استخراج خطا راه یافته باشد.</p>
    <p><b>منبع تاریخ‌ها.</b> تاریخ هر رویداد از خودِ متن مصاحبه است، مگر رویدادهایی که برچسب «تاریخ: افزوده‌ی ویراستار» یا «تاریخ: اصلاح ویراستار» دارند: راوی برای آن‌ها تاریخی نگفته یا تاریخی تقریبی گفته، و ویراستار پس از بررسی، تاریخ را از منبعی بیرونی (بیشتر ویکی‌پدیا) افزوده یا اصلاح کرده است. منبع هر کدام، و در صورت اصلاح، گفته‌ی خود راوی، در جزئیات رویداد آمده است.</p>
    <p class="muted" style="font-family:var(--ui);font-size:13px">آخرین به‌روزرسانی: ${fa(META.generated)}</p>
