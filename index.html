@@ -185,12 +185,38 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
   .back{display:inline-block!important}
 }
 .back{display:none;margin-bottom:8px}
+
+/* browse */
+.bxbar{display:flex;gap:10px;align-items:center;padding:16px 0 12px;flex-wrap:wrap}
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:18px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;cursor:pointer;line-height:1.7}
+.bcard:hover,.bcard.on{border-color:var(--accent)}.bcard.on{box-shadow:0 0 0 2px var(--accent-soft)}
+.bcard b{display:block;font-size:14.5px}.bcard small{color:var(--ink2);font-size:12px}
+.bbar{height:4px;background:var(--paper2);border-radius:2px;margin-top:6px;overflow:hidden}.bbar i{display:block;height:100%;background:var(--accent)}
+.bsec{margin:18px 0 8px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.bchips{display:flex;flex-wrap:wrap;gap:5px}
+.btools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btools select,.btools input{font-size:13px;padding:5px 8px}
+.btable{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.btable td,.btable th{padding:7px 10px;border-bottom:1px solid var(--paper2);text-align:right;vertical-align:top}
+.btable th{font-weight:500;color:var(--ink2);font-size:12.5px;background:var(--paper)}
+.btable a{color:var(--ink);cursor:pointer}
+.tg{display:inline-block;font-size:11.5px;border-radius:9px;padding:0 7px;margin:1px 0 1px 3px;background:var(--paper2);color:var(--ink2);white-space:nowrap;text-decoration:none;cursor:pointer}
+.tg.r{background:#e7eef3;color:#2d6a88}.tg.p{background:#f3ead7;color:#8a6414}
+.letters{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;align-items:flex-start}
+.letters span{line-height:24px;height:26px;box-sizing:border-box;min-width:26px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:0 5px;cursor:pointer;font-size:13.5px;background:var(--card)}
+.letters span.on{background:var(--accent);color:#fff;border-color:var(--accent)}.letters span.empty{opacity:.3;cursor:default}
+.azgrid{columns:230px;column-gap:18px}
+.azgrid a{break-inside:avoid;padding:3px 4px;font-size:14px;display:flex;gap:6px;align-items:baseline;border-radius:5px;color:var(--ink);text-decoration:none}
+.azgrid a:hover{background:var(--accent-soft)}.azgrid .c{color:var(--ink2);font-size:11.5px;margin-right:auto}
+.azgrid h4{margin:10px 0 4px;color:var(--accent);font-size:16px;break-after:avoid}
+@media (max-width:700px){.btable td:nth-child(4),.btable th:nth-child(4){display:none}}
 </style>
 </head>
 <body>
 <header><div class="hin">
   <div class="brand"><h1>تاریخ شفاهی</h1><p id="tagline">خط زمانی و دانشنامه از روی مصاحبه‌های تاریخ شفاهی ایران</p></div>
-  <nav><a href="#/timeline" data-v="timeline">خط زمانی</a><a href="#/wiki" data-v="wiki">دانشنامه</a><a href="#/album" data-v="album" id="navAlbum">آلبوم</a><a href="#/about" data-v="about">درباره</a></nav>
+  <nav><a href="#/timeline" data-v="timeline">خط زمانی</a><a href="#/browse" data-v="browse">فهرست</a><a href="#/wiki" data-v="wiki">دانشنامه</a><a href="#/album" data-v="album" id="navAlbum">آلبوم</a><a href="#/about" data-v="about">درباره</a></nav>
 </div></header>
 <main>
   <section class="view" id="timeline">
@@ -200,6 +226,8 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
         <span class="seg" id="calSeg"><button data-c="sh" onclick="setCal('sh')">شمسی</button><button data-c="gr" onclick="setCal('gr')">میلادی</button></span>
         <input id="tlQ" placeholder="جستجو در رویدادها…" oninput="debounce(renderTL,250)()">
         <div class="cats" id="tlC"></div>
+        <select id="tlS" onchange="renderTL()"><option value="">همه‌ی موضوع‌ها</option></select>
+        <select id="tlP" onchange="renderTL()"><option value="">همه‌ی دوره‌ها</option></select>
       </div>
       <div class="decades" id="decades"></div>
     </div>
@@ -214,6 +242,10 @@ input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);bor
       </div>
       <div id="wPage"></div>
     </div>
+  </section>
+  <section class="view" id="browse">
+    <div class="bxbar"><span class="seg" id="bxMode"><button data-m="coll">مجموعه‌ها</button><button data-m="per">دوره‌ها</button><button data-m="subj">موضوع‌ها</button><button data-m="az">الفبا</button></span></div>
+    <div id="bxBody"><div class="loading">…</div></div>
   </section>
   <section class="view" id="album"><div class="abar" id="aBar"></div><div class="agrid" id="aGrid"></div></section>
   <section class="view" id="about"><div class="about" id="aboutBody"></div></section>
@@ -249,6 +281,7 @@ async function route(){
   if(v==='wiki'){ renderWList(); if(h[1])openEntry(h[1]); else {$('#wikiWrap').classList.remove('page'); $('#wPage').innerHTML=wHome()} }
   if(v==='about')renderAbout();
   if(v==='album')renderAlbum();
+  if(v==='browse'){ if(h[1])BXM=h[1]; if(h[2])BXSEL[BXM]=decodeURIComponent(h[2]); loadBrowse() }
 }
 window.addEventListener('hashchange',route);
 
@@ -263,7 +296,75 @@ async function init(){setHH();
   document.querySelectorAll('#calSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===CAL));
   $('#tlC').innerHTML=Object.entries(CATS).map(([k,v])=>`<span class="chip" data-c="${k}" onclick="tgCat('${k}')">${v}</span>`).join('');
   $('#wTypes').innerHTML=Object.entries(WTYPES).map(([k,v])=>`<span class="chip ${k==='all'?'on':''}" data-t="${k}" onclick="setWType('${k}')">${v}</span>`).join('');
+  BXL=null; try{BX=await J('data/browse.json'); BXL=BX.labels}catch(e){document.querySelector('nav a[data-v="browse"]').style.display='none'}
+  if(BXL){$('#tlS').insertAdjacentHTML('beforeend',Object.entries(BXL.subjects).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join(''));
+    $('#tlP').insertAdjacentHTML('beforeend',Object.entries(BXL.periods).map(([k,v])=>`<option value="${k}">${esc(fa(v))}</option>`).join(''))}
+  else{$('#tlS').style.display=$('#tlP').style.display='none'}
   route();
+}
+
+
+/* ---------- browse: collections, periods, subjects, A–Z ---------- */
+let BX=null, BXL=null, BXM='coll', BXSEL={coll:'',per:'',subj:''}, AZ={type:'narrator',letter:'',sort:'alpha',subj:'',per:'',role:'',coll:'',q:''}, CQ='';
+const BL=(k,id)=>(BXL?.[k]||{})[id]||id;
+document.querySelectorAll('#bxMode button').forEach(b=>b.onclick=()=>{location.hash='#/browse/'+b.dataset.m});
+const nlink=i=>{const id=BX.narrator_entry[String(i)]; return id?`#/wiki/${id}`:`#/timeline/n/${i}`};
+const tS=ids=>(ids||[]).map(k=>`<a class="tg" href="#/browse/subj/${k}">${esc(BL('subjects',k))}</a>`).join('');
+const tR=ids=>(ids||[]).map(k=>`<span class="tg r">${esc(BL('roles',k))}</span>`).join('');
+function tlTo(o){const py=o.per&&BX.years[o.per]; if(py){const y=Math.max(py[0],1850); CURB=String(Math.floor((CAL==='sh'?y-621:y)/10)*10)}
+  location.hash='#/timeline'+(o.n!=null?`/n/${o.n}`:'')+(py?`/d/${CURB}`:''); setTimeout(()=>{$('#tlS').value=o.subj||'';$('#tlP').value=o.per||'';renderTL()},0)}
+function loadBrowse(){ if(!BX){$('#bxBody').innerHTML='<div class="loading">…</div>';return}
+  document.querySelectorAll('#bxMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===BXM));
+  ({coll:bxColl,per:bxPer,subj:bxSubj,az:bxAZ})[BXM]?.(); }
+function bxColl(){
+  const C=BX.collections, sel=C.find(c=>c.name===BXSEL.coll)||C[0];
+  const count=c=>c.programmes.reduce((a,p)=>a+p.items.length,0);
+  const q=norm(CQ);
+  $('#bxBody').innerHTML=`<div class="bcards">${C.map(c=>`<div class="bcard ${c===sel?'on':''}" onclick="location.hash='#/browse/coll/'+encodeURIComponent(${esc(JSON.stringify(c.name))})"><b>${esc(c.name)}</b><small>${fa(count(c))} گفت‌وگو${c.programmes.length>1?` · ${fa(c.programmes.length)} برنامه`:''}</small></div>`).join('')}</div>
+    <div class="btools"><input id="cq" placeholder="جستجو در «${esc(sel.name)}»…" value="${esc(CQ)}" oninput="CQ=this.value;bxColl();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></div>`
+    + sel.programmes.map(p=>{const L=p.items.filter(x=>!q||norm(N(x[0]).name+' '+x[1]+' '+x[6].join(' ')).includes(q)).sort((a,b)=>N(a[0]).name.localeCompare(N(b[0]).name,'fa'));
+      return (sel.programmes.length>1||p.name?`<div class="bsec">${esc(p.name||'—')} · ${fa(L.length)}</div>`:'')+
+      `<table class="btable"><tr><th>راوی / مهمان</th><th>عنوان</th><th>بخش</th><th>تاریخ</th><th>نقش و موضوع</th></tr>${L.map(x=>`<tr>
+        <td><a href="${nlink(x[0])}"><b>${esc(N(x[0]).name)}</b></a>${x[6].length?`<br><small style="color:var(--ink2)">با ${x[6].map(esc).join('، ')}</small>`:''}</td>
+        <td>${esc(fa(x[1]))}</td><td>${fa(x[2])}</td><td style="white-space:nowrap">${convLabel(x[3]||'')}</td><td>${tR(x[5])}${tS(x[4])}</td></tr>`).join('')}</table>`}).join('');
+}
+function bxSum(x,kind){
+  const ents=(t,lab)=>x.entries[t]?.length?`<div class="bsec">${lab}</div><div class="bchips">${x.entries[t].map(e=>`<a class="chip" href="#/wiki/${e[0]}">${esc(fa(e[1]))} <small>${fa(e[2])}</small></a>`).join('')}</div>`:'';
+  const other=kind==='per'?Object.entries(x.subjects).map(([k,n])=>`<span class="chip" onclick="tlTo({per:'${x.id}',subj:'${k}'})">${esc(BL('subjects',k))} <small>${fa(n)}</small></span>`).join('')
+    :Object.entries(x.periods).sort((a,b)=>(BX.years[a[0]]?.[0]||0)-(BX.years[b[0]]?.[0]||0)).map(([k,n])=>`<span class="chip" onclick="tlTo({subj:'${x.id}',per:'${k}'})">${esc(fa(BL('periods',k)))} <small>${fa(n)}</small></span>`).join('');
+  return `<h2 style="margin:6px 0 2px">${esc(fa(x.label))}</h2><div style="color:var(--ink2);font-size:13px">${fa(x.events)} رویداد در خط زمانی ·
+      <span class="chip" onclick="tlTo({${kind}:'${x.id}'})">دیدن در خط زمانی</span></div>
+    <div class="bsec">${kind==='per'?'موضوع‌ها در این دوره':'دوره‌ها'}</div><div class="bchips">${other||'—'}</div>
+    ${x.narrators.length?`<div class="bsec">راویان</div><div class="bchips">${x.narrators.map(([i,n])=>`<a class="chip" href="${nlink(i)}"><span style="width:8px;height:8px;border-radius:50%;background:${col(i)};display:inline-block"></span>${esc(N(i).name)} <small>${fa(n)}</small></a>`).join('')}</div>`:''}
+    ${ents('person','اشخاص')}${ents('org','نهادها')}${ents('place','مکان‌ها')}${ents('topic','رویدادها و موضوع‌ها')}`;
+}
+function bxPer(){const P=BX.periods, sel=P.find(p=>p.id===BXSEL.per)||P.reduce((a,b)=>b.events>a.events?b:a,P[0]), mx=Math.max(1,...P.map(p=>p.events));
+  $('#bxBody').innerHTML=`<div class="bcards">${P.map(p=>`<div class="bcard ${p===sel?'on':''}" onclick="location.hash='#/browse/per/${p.id}'"><b>${esc(fa(p.label.split(' · ')[0]))}</b><small>${esc(fa(p.label.split(' · ')[1]||''))} · ${fa(p.events)} رویداد</small><div class="bbar"><i style="width:${p.events/mx*100}%"></i></div></div>`).join('')}</div>`+bxSum(sel,'per')}
+function bxSubj(){const P=BX.subjects, sel=P.find(p=>p.id===BXSEL.subj)||P[0], mx=Math.max(1,...P.map(p=>p.events));
+  $('#bxBody').innerHTML=`<div class="bcards">${P.map(p=>`<div class="bcard ${p===sel?'on':''}" onclick="location.hash='#/browse/subj/${p.id}'"><b>${esc(p.label)}</b><small>${fa(p.events)} رویداد · ${fa(p.interviews)} گفت‌وگو</small><div class="bbar"><i style="width:${p.events/mx*100}%"></i></div></div>`).join('')}</div>`+bxSum(sel,'subj')}
+const firstL=n=>{const c=(n||'').trim().replace(/^(سید|سیده)\s+/,'').charAt(0).replace(/[آأإ]/,'ا'); return /[a-z]/i.test(c)?c.toUpperCase():c};
+const FA_ABC='ا ب پ ت ث ج چ ح خ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ه ی'.split(' ');
+function bxAZ(){
+  const T={narrator:'راویان',person:'اشخاص',org:'نهادها',place:'مکان‌ها',topic:'رویدادها و موضوع‌ها'};
+  const q=norm(AZ.q);
+  let L=WIDX.filter(w=>w[2]===AZ.type&&(!AZ.subj||(w[7]||[]).includes(AZ.subj))&&(!AZ.per||(w[8]||[]).includes(AZ.per))
+    &&(!AZ.role||(w[9]||[]).includes(AZ.role))&&(!AZ.coll||(w[10]||[]).includes(AZ.coll))&&(!q||norm(w[1]).includes(q)));
+  const letters=new Set(L.map(w=>firstL(w[1]))); if(AZ.letter)L=L.filter(w=>firstL(w[1])===AZ.letter);
+  L.sort({alpha:(a,b)=>a[1].localeCompare(b[1],'fa'),count:(a,b)=>b[3]-a[3],year:(a,b)=>(a[11]??9999)-(b[11]??9999)}[AZ.sort]);
+  const row=w=>`<a href="#/wiki/${w[0]}"><span>${esc(fa(w[1]))}</span>${AZ.sort==='year'&&w[11]?`<small style="color:var(--ink2)">${CAL==='sh'?yRange(w[11]):fa(w[11])}</small>`:''}<span class="c">${fa(w[3])}</span></a>`;
+  let body; if(AZ.sort==='alpha'){const g={}; L.forEach(w=>{(g[firstL(w[1])]=g[firstL(w[1])]||[]).push(w)}); body=Object.keys(g).sort((a,b)=>a.localeCompare(b,'fa')).map(k=>`<h4>${esc(k)}</h4>`+g[k].map(row).join('')).join('')}
+  else body=L.slice(0,1500).map(row).join('');
+  const colls=[...new Set(WIDX.flatMap(w=>w[10]||[]))].sort();
+  const sel=(k,lab,opts)=>`<select onchange="AZ.${k}=this.value;AZ.letter='';bxAZ()"><option value="">${lab}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${AZ[k]===v?'selected':''}>${esc(fa(t))}</option>`).join('')}</select>`;
+  const latin=[...letters].filter(c=>/[A-Z]/.test(c)).sort();
+  $('#bxBody').innerHTML=`<div class="btools"><span class="seg">${Object.entries(T).map(([k,v])=>`<button class="${AZ.type===k?'on':''}" onclick="AZ.type='${k}';AZ.letter='';AZ.role='';bxAZ()">${v}</button>`).join('')}</span>
+      <input id="azq" placeholder="فیلتر نام…" value="${esc(AZ.q)}" oninput="AZ.q=this.value;AZ.letter='';bxAZ();const i=$('#azq');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+      <select onchange="AZ.sort=this.value;bxAZ()">${[['alpha','الفبایی'],['count','بیشترین اشاره'],['year','ترتیب زمانی']].map(([k,v])=>`<option value="${k}" ${AZ.sort===k?'selected':''}>${v}</option>`).join('')}</select>
+      ${sel('subj','همه‌ی موضوع‌ها',Object.entries(BXL.subjects))}${sel('per','همه‌ی دوره‌ها',Object.entries(BXL.periods))}
+      ${['narrator','person'].includes(AZ.type)?sel('role','همه‌ی نقش‌ها',Object.entries(BXL.roles)):''}${AZ.type==='narrator'?sel('coll','همه‌ی مجموعه‌ها',colls.map(c=>[c,c])):''}
+      <span style="color:var(--ink2);font-size:13px">${fa(L.length)} مدخل</span></div>
+    <div class="letters"><span class="${AZ.letter?'':'on'}" onclick="AZ.letter='';bxAZ()">همه</span>${[...FA_ABC,...latin].map(c=>`<span class="${AZ.letter===c?'on':letters.has(c)?'':'empty'}" ${letters.has(c)?`onclick="AZ.letter='${c}';bxAZ()"`:''}>${c}</span>`).join('')}</div>
+    <div class="azgrid">${body||'<div class="loading">مدخلی با این فیلترها نیست.</div>'}</div>`;
 }
 
 /* ---------- calendar: Iranian solar (default) or Gregorian ---------- */
@@ -328,7 +429,9 @@ function renderTL(){
   if(!EV)return;
   if(!BUCKETS.length)buildBuckets();
   const n=$('#tlN').value, q=norm($('#tlQ').value.trim());
-  const F=EV.map((e,i)=>[e,i]).filter(([e])=>(n===''||e.n==n)&&TLC.has(e.c)&&(!q||norm(e.t+' '+e.s+' '+e.pe.join(' ')+' '+e.pl.join(' ')+' '+e.d).includes(q)));
+  const sj=$('#tlS').value, pr=$('#tlP').value, py=pr&&BX?.years?.[pr];
+  const F=EV.map((e,i)=>[e,i]).filter(([e])=>(n===''||e.n==n)&&TLC.has(e.c)&&(!sj||(e.sj||[]).includes(sj))
+    &&(!py||(e.y&&(e.ye||e.y)>=py[0]&&e.y<=py[1]))&&(!q||norm(e.t+' '+e.s+' '+e.pe.join(' ')+' '+e.pl.join(' ')+' '+e.d).includes(q)));
   const cnt=BUCKETS.map(b=>F.filter(([e])=>inB(e,b)).length), mx=Math.max(1,...cnt);
   // keep the chosen decade if it has results, otherwise go to the first one that does
   let bi=BUCKETS.findIndex(b=>b.key===CURB);
